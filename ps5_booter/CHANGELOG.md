@@ -1,3 +1,7 @@
+## 0.3.0
+
+- Add a dashboard button to wake your PS5 with your existing Bridge settings. See Documentation for the card.
+
 ## 0.2.2
 
 - Updated password instructions for the Linux installer. Existing Bridge passwords still work.

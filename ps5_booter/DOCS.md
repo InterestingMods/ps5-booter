@@ -29,3 +29,24 @@ With the Linux installer’s `--keyboard` option, follow **Keyboard** and enter 
 Check that the server started with `--lan` and Home Assistant can reach it on port 8765. Bridge uses HTTP. Keep it on a trusted local network.
 
 [Troubleshooting](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting) · [Report a problem](https://github.com/InterestingMods/ps5-booter/issues)
+
+## Add a dashboard button
+
+Start Bridge and finish console setup first. As a Home Assistant administrator, edit your dashboard, add a **Manual** card and paste this YAML.
+
+```yaml
+type: button
+name: Turn on PS5
+icon: mdi:controller
+tap_action:
+  action: perform-action
+  perform_action: hassio.app_stdin
+  data:
+    app: ca2c9805_ps5_booter
+    input:
+      command: wake
+```
+
+Bridge uses its saved password. The button sends the same wake request as **Turn on PS5** in the panel. It doesn't track power state. Check the Bridge log for the result.
+
+If your app ID differs, use the ID from the Bridge app page URL. Older versions of Home Assistant use `hassio.addon_stdin` and `addon:` in place of `hassio.app_stdin` and `app:`.
