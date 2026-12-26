@@ -53,10 +53,11 @@ That’s it. Turn off your PS5, wait until the light goes dark, then try **Turn 
 
 [![Add to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter)
 
-Add the repository, install **PS5 Booter**, and enter the Bluetooth server’s IP and Booter password under **Configuration**. Start the app and choose **Open web UI**. You’ll see the same setup guide there.
+Add the repository and choose one app.
 
-The app uses the Bluetooth server installed above. You can try plugging the controller into the Home Assistant host if its Linux input devices are visible to the app. Otherwise use the Bluetooth server.
+- **[PS5 Booter Local](ps5_booter_local/DOCS.md)** runs on the Home Assistant host. It needs a dedicated compatible Bluetooth adapter on `hci0` and both Bluetooth addresses. Start it and choose **Open web UI**.
+- **[PS5 Booter](ps5_booter/DOCS.md)** connects to a separate Linux Bluetooth server. Use this if Home Assistant already uses Bluetooth for other devices. Enter the server’s IP and Booter password under **Configuration** and open the web UI.
 
 ## What’s tested
 
-Cold boot and keyboard pairing worked on my Pi. The new browser code entry and USB scanner have been tested with simulated inputs. The Home Assistant app still needs a live hardware test. The public version powers on the console. Its Apps tab saves artwork and preferences only.
+Cold boot and keyboard pairing worked on my Raspberry Pi. The Mac Docker panel connected to the Pi. The Linux containers ran on Ubuntu without a Bluetooth adapter, and Home Assistant Local passed a simulated ingress test. Hardware wake inside Docker and Home Assistant still needs verification. The public web app powers on the console. The Apps tab saves artwork and preferences only.

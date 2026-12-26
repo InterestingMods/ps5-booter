@@ -34,9 +34,13 @@ Open the same localhost address on your computer. The LAN option uses plain HTTP
 
 ### Home Assistant
 
+If the Home Assistant host has a dedicated compatible Bluetooth adapter and you know both Bluetooth addresses, add the repository and choose [PS5 Booter Local](ps5_booter_local/DOCS.md). It runs directly on the host. Keep it separate from radios used for sensors or locks. The keyboard pairing wizard is available with the dedicated Linux installer.
+
+For the **PS5 Booter** app that connects to a separate Bluetooth server, use the following steps.
+
 1. Enable `--lan` on the Bluetooth server and open the [repository link](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter).
 2. Confirm **Add**, then install **PS5 Booter** from the app store.
-3. In **Configuration**, enter the Bluetooth server’s IPv4 address without a port. Use the password from `icons/web.env`. This is different from the code on your TV.
+3. In **Configuration**, enter the Bluetooth server’s IPv4 address without a port. Use the password from `icons/web.env` (or `.booter-password` for Docker LAN mode). This is different from the code on your TV.
 4. Save, start the app and select **Open web UI**. Changes are stored on the Bluetooth server. You don’t have to set up the console twice.
 
 ## 1. Console
