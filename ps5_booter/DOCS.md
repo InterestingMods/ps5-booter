@@ -11,8 +11,10 @@ If your Pi already runs PS5 Booter with LAN access, keep it running. For a new s
 
 To find the password, run the matching command in the PS5 Booter folder on your server.
 
-- **Linux installer** — Run `cat icons/web.env` and copy only the value after `BOOTER_PASSWORD=`.
+- **Linux installer** — Run `cat ~/.config/ps5-booter/web.env` and copy only the value after `BOOTER_PASSWORD=`.
 - **Docker** — Run `cat .booter-password` and copy the password.
+
+Older Linux installs keep the password in `icons/web.env`. Running the updated `./install-web --lan` moves it automatically.
 
 ## 2. Open the panel
 

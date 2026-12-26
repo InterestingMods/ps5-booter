@@ -87,7 +87,7 @@ class Panel(Picker):
         try:
             status,data = remote(endpoint,'GET','/setup')
             if status == 401:
-                return self.reply(b'{"message":"Check the password from icons/web.env."}')
+                return self.reply(b'{"message":"Check the password from ~/.config/ps5-booter/web.env."}')
             if status!=200 or not {'ip','delay'} <= json.loads(data).keys():
                 raise ValueError
         except (OSError, http.client.HTTPException, AttributeError, ValueError):

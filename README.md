@@ -38,7 +38,7 @@ sudo apt install git python3 python3-dbus python3-gi bluez iputils-ping
 git clone https://github.com/InterestingMods/ps5-booter.git
 cd ps5-booter
 ./install-web --lan --keyboard
-cat icons/web.env
+cat ~/.config/ps5-booter/web.env
 ```
 
 Open the printed address on your phone or computer. Sign in as **booter** with the value after `BOOTER_PASSWORD=`. Use a trusted LAN. The web UI uses HTTP.

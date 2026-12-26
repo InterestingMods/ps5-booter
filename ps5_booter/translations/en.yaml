@@ -4,4 +4,4 @@ configuration:
     description: Enter the local IPv4 address of the Raspberry Pi or Linux server running PS5 Booter. For example, 192.168.1.42. Leave out the port and http://.
   password:
     name: Booter server password
-    description: On your server, open icons/web.env and copy the value after BOOTER_PASSWORD=. For Docker, use the contents of .booter-password. The TV pairing code is only for keyboard setup.
+    description: On your server, open ~/.config/ps5-booter/web.env and copy the value after BOOTER_PASSWORD=. For Docker, use the contents of .booter-password. The TV pairing code is only for keyboard setup.

@@ -17,11 +17,11 @@ button:disabled{opacity:.6}a,summary{color:#2743c0;cursor:pointer}#error{color:#
 <p>Enter the details of the Pi or Linux machine running PS5 Booter near your console. Docker Desktop uses that machine for Bluetooth.</p>
 <form>
 <label>Server IPv4 address<input id="address" required inputmode="decimal" autocomplete="off" placeholder="192.168.1.50"></label>
-<label>Booter password<input id="password" required type="password" autocomplete="current-password" placeholder="From icons/web.env on the server"></label>
+<label>Booter password<input id="password" required type="password" autocomplete="current-password" placeholder="From ~/.config/ps5-booter/web.env on the server"></label>
 <button>Connect</button><p id="error" role="alert"></p>
 </form>
 <details><summary>First time setting up?</summary>
-<p>Run <code>./install-web --lan</code> on the Bluetooth server. Use the password after <code>BOOTER_PASSWORD=</code> in <code>icons/web.env</code>. Only connect over a trusted LAN.</p>
+<p>Run <code>./install-web --lan</code> on the Bluetooth server. Use the password after <code>BOOTER_PASSWORD=</code> in <code>~/.config/ps5-booter/web.env</code>. Only connect over a trusted LAN.</p>
 <p>Running Docker Engine directly on Linux with a compatible radio? Use the native Linux Compose file instead.</p></details>
 <p><a href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md" target="_blank" rel="noopener">Open the setup guide ↗</a></p>
 </main>

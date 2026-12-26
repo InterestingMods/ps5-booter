@@ -40,7 +40,7 @@ For the **PS5 Booter Bridge** app that connects to a separate Bluetooth server, 
 
 1. Enable `--lan` on the Bluetooth server and open the [repository link](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter).
 2. Confirm **Add**, then install **PS5 Booter Bridge** from the app store.
-3. In **Configuration**, enter the Bluetooth server’s IPv4 address without a port. Use the password from `icons/web.env` (or `.booter-password` for Docker LAN mode). This is different from the code on your TV.
+3. In **Configuration**, enter the Bluetooth server’s IPv4 address without a port. Use the password from `~/.config/ps5-booter/web.env` (or `.booter-password` for Docker LAN mode). This is different from the code on your TV.
 4. Save, start the app and select **Open web UI**. Changes are stored on the Bluetooth server. You don’t have to set up the console twice.
 
 ## 1. Console
