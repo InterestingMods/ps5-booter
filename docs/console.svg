@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560">
+<defs>
+<linearGradient id="edge" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".5" stop-color="#939cb8"/><stop offset="1" stop-color="#c6d1ed"/></linearGradient>
+<linearGradient id="plate" x1="0" x2="1" y1=".27" y2=".48"><stop stop-color="#afbddf"/><stop offset=".24" stop-color="#edf2ff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#d9e1f8"/></linearGradient>
+<linearGradient id="black"><stop stop-color="#080918"/><stop offset=".47" stop-color="#272b43"/><stop offset=".8" stop-color="#0a0b1a"/><stop offset="1" stop-color="#010310"/></linearGradient>
+<linearGradient id="inside" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#94abeb"/><stop offset=".61" stop-color="#4c6ceb"/><stop offset="1" stop-color="#182b7e"/></linearGradient>
+<linearGradient id="light" x2=".25" y2="1"><stop stop-color="#e1ffff"/><stop offset=".4" stop-color="#36a8ff"/><stop offset="1" stop-color="#2754ff" stop-opacity="0"/></linearGradient>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="shadow" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur stdDeviation="12"/></filter>
+<pattern id="vent" width="7" height="6" patternUnits="userSpaceOnUse" patternTransform="skewY(-20)"><rect width="7" height="6" fill="#04071c"/><path d="M0 0V6" stroke="#525c80" stroke-width="2"/></pattern>
+</defs>
+<ellipse cx="244" cy="510" rx="162" ry="18" fill="#001472" opacity=".45" filter="url(#shadow)"/>
+<path fill="#080918" d="M108 485a129 23 0 1 0 258 0v12a129 24 0 0 1-258 0Z"/>
+<ellipse cx="237" cy="488" rx="129" ry="25" fill="url(#black)" stroke="#4e5576" stroke-width="2"/>
+<path fill="url(#edge)" stroke="#f4f6ff" d="M74 91 219 28Q244 26 281 22L323 463 155 496 133 490Q161 283 74 91"/>
+<path fill="url(#inside)" d="M79 94 231 29 267 33 306 452 139 488Q168 291 79 94"/>
+<path fill="#0b0d1e" d="M106 124 254 62 360 57 352 467 155 498Q170 282 106 124"/>
+<path fill="url(#vent)" d="M106 124 254 62 360 57 211 125Z"/>
+<path fill="url(#black)" d="M106 124 211 125Q262 314 226 501L155 498Q171 282 106 124"/>
+<path fill="#ffffff" opacity=".08" d="M125 126 183 125Q201 177 205 254L153 316Q149 204 125 126"/>
+<path id="led" d="M105 124Q167 282 154 469M210 125Q258 291 229 455" fill="none" stroke="url(#light)" stroke-width="4"/>
+<use href="#led" stroke-width="11" filter="url(#glow)"/>
+<path fill="url(#edge)" d="M159 90 325 16 340 16Q394 140 358 459L226 504 216 501Q251 256 159 90"/>
+<path fill="url(#plate)" stroke="white" stroke-width="2" d="M168 92 340 17Q391 181 358 459L226 502Q261 250 168 92"/>
+<path fill="none" d="M170 92 340 17" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path fill="#8793b6" opacity=".55" d="M232 339 370 285 369 290 232 345Z"/>
+<path fill="#222941" d="M230 339 370 285 369 287 230 342Z"/>
+<g transform="translate(177 307) rotate(-3)" fill="#02030b" stroke="#626980"><rect width="7" height="18" rx="3"/><rect y="26" width="7" height="18" rx="3"/></g>
+<path d="M184 440v28" stroke="#040510" stroke-width="5" stroke-linecap="round"/><path d="M186 440v28" stroke="#555974"/>
+<circle cx="184" cy="430" r="3" stroke="#b5bfdc" fill="none"/><path d="M184 425v5" stroke="#b5bfdc"/>
+</svg>
