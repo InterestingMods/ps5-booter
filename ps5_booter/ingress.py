@@ -31,7 +31,7 @@ class Ingress(BaseHTTPRequestHandler):
             if not 0 <= size <= (512 if self.path == '/pair' else 10000000):
                 return self.send_error(413)
         except (ValueError,KeyError):
-            return self.send_error(400,'Set the Pi LAN address and Booter password in Configuration.')
+            return self.send_error(400,'Check the Booter server IP address and password in Configuration. The password must be at least 16 characters.')
         if self.command == 'POST' and self.headers.get('Content-Type') != 'application/json':
             return self.send_error(415)
         auth = base64.b64encode(('booter:'+options['password']).encode()).decode()
@@ -42,7 +42,7 @@ class Ingress(BaseHTTPRequestHandler):
             conn.request(self.command,self.path,self.rfile.read(size) if size else None,headers)
             response = conn.getresponse()
             if response.status == 401:
-                return self.send_error(502,'Check the Booter password in Configuration.')
+                return self.send_error(502,'Check the Booter server password in Configuration.')
             data = response.read()
             if self.path == '/controllers' and response.status == 200:
                 devices = json.loads(data)['devices']
@@ -57,7 +57,7 @@ class Ingress(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
         except (OSError,http.client.HTTPException):
-            self.send_error(502,'Check the Pi address and that PS5 Booter is running.')
+            self.send_error(502,'Check the Booter server IP address and make sure the server is running with --lan on port 8765.')
         finally:
             conn.close()
 

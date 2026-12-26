@@ -1,13 +1,14 @@
 name: PS5 Booter Local
-version: "0.1.0"
+version: "0.1.1"
 slug: ps5_booter_local
-description: Wake your PS5 with a dedicated Bluetooth adapter on this Home Assistant host
+description: Turn on a fully shut down PS5 with a dedicated Bluetooth adapter on your Home Assistant host.
+url: https://github.com/InterestingMods/ps5-booter/tree/main/ps5_booter_local
 arch: [aarch64, amd64]
 startup: application
 boot: auto
 ingress: true
 ingress_port: 18771
-panel_icon: mdi:controller
+panel_icon: mdi:bluetooth
 host_network: true
 privileged: [NET_ADMIN, NET_RAW]
 options: {}

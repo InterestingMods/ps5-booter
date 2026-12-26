@@ -56,7 +56,7 @@ That’s it. Turn off your PS5, wait until the light goes dark, then try **Turn 
 Add the repository and choose one app.
 
 - **[PS5 Booter Local](ps5_booter_local/DOCS.md)** runs on the Home Assistant host. It needs a dedicated compatible Bluetooth adapter on `hci0` and both Bluetooth addresses. Start it and choose **Open web UI**.
-- **[PS5 Booter](ps5_booter/DOCS.md)** connects to a separate Linux Bluetooth server. Use this if Home Assistant already uses Bluetooth for other devices. Enter the server’s IP and Booter password under **Configuration** and open the web UI.
+- **[PS5 Booter Bridge](ps5_booter/DOCS.md)** connects to a separate Linux Bluetooth server. Use this if Home Assistant already uses Bluetooth for other devices. Enter the server’s IP and Booter password under **Configuration** and open the web UI.
 
 ## What’s tested
 
