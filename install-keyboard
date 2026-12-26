@@ -11,6 +11,8 @@ if [[ -S /run/pi-gamepad/control ]]; then
 else
     [[ ${1:-} == --dedicated ]] || { echo 'Use ./install-web --keyboard on a dedicated Bluetooth host.' >&2; exit 1; }
     [[ -x /usr/libexec/bluetooth/bluetoothd ]] || { echo 'Unsupported BlueZ service layout.' >&2; exit 1; }
+    # Keep the dedicated keyboard's bonds separate from the normal BlueZ profile.
+    sudo install -d -m700 /var/lib/ps5-booter-keyboard
     sudo install -D -m644 /dev/stdin /etc/ps5-booter/keyboard.conf <<'EOF'
 [General]
 Name = PS5 Booter Keyboard
@@ -25,18 +27,20 @@ EOF
     sudo install -D -m644 /dev/stdin /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf <<'EOF'
 [Service]
 ExecStart=
-ExecStart=/usr/libexec/bluetooth/bluetoothd --configfile=/etc/ps5-booter/keyboard.conf --noplugin=input
+ExecStart=/usr/libexec/bluetooth/bluetoothd --configfile=/etc/ps5-booter/keyboard.conf --noplugin=input,avrcp,a2dp,sap
+BindPaths=/var/lib/ps5-booter-keyboard:/var/lib/bluetooth
+ReadWritePaths=/var/lib/ps5-booter-keyboard
 EOF
     sudo systemctl daemon-reload
     sudo systemctl restart bluetooth
     for i in {1..15}; do
-        if bluetoothctl show | grep -q 'Powered: yes'; then break; fi
+        if printf '\n' | timeout 5 bluetoothctl show | grep -q 'Powered: yes'; then break; fi
         sleep 1
     done
-    sudo bluetoothctl system-alias 'PS5 Booter Keyboard'
-    sudo bluetoothctl discoverable off
-    sudo bluetoothctl pairable off
-    sudo btmgmt --index 0 connectable off
+    printf '\n' | sudo timeout 6 bluetoothctl system-alias 'PS5 Booter Keyboard'
+    printf '\n' | sudo timeout 6 bluetoothctl discoverable off
+    printf '\n' | sudo timeout 6 bluetoothctl pairable off
+    printf '\n' | sudo timeout 6 btmgmt --index 0 connectable off
 fi
 sudo install -D -m644 keyboard_setup.py /usr/local/lib/ps5-booter/keyboard_setup.py
 sudo install -m644 /dev/stdin /etc/systemd/system/ps5-booter-pair.socket <<EOF
@@ -70,3 +74,35 @@ RuntimeMaxSec=150
 EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now ps5-booter-pair.socket
+
+if [[ -z "$existing" && /sys/class/bluetooth/hci0/device -ef /sys/bus/serial/drivers/hci_uart_bcm/serial0-0 ]]; then
+    sudo install -m755 recover-keyboard /usr/local/lib/ps5-booter/recover-keyboard
+    sudo install -m644 /dev/stdin /etc/systemd/system/ps5-booter-recover.socket <<EOF
+[Unit]
+Description=PS5 Booter local keyboard recovery
+[Socket]
+ListenStream=/run/ps5-booter-recover.sock
+SocketUser=$(id -un)
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+[Install]
+WantedBy=sockets.target
+EOF
+    sudo install -m644 /dev/stdin /etc/systemd/system/ps5-booter-recover@.service <<'EOF'
+[Unit]
+Description=Restore the dedicated Pi Bluetooth keyboard after a wake
+[Service]
+ExecStart=/usr/local/lib/ps5-booter/recover-keyboard
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+NoNewPrivileges=yes
+RuntimeMaxSec=90
+EOF
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now ps5-booter-recover.socket
+fi

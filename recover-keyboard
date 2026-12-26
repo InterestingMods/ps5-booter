@@ -1,0 +1,47 @@
+#!/bin/bash
+# One fixed operation on the dedicated Pi UART. Accept no paths or commands from the panel.
+set -euo pipefail
+driver=/sys/bus/serial/drivers/hci_uart_bcm
+port=serial0-0
+[[ -f /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf ]] || exit 1
+[[ -L "$driver/$port" && /sys/class/bluetooth/hci0/device -ef "$driver/$port" ]] || exit 1
+read -rt 4 action
+[[ $action == recover ]] || exit 1
+exec 3>&1
+exec 1>&2
+bt() { printf '\n' | timeout 5 "$@"; }
+original=$(bt btmgmt --index 0 info | awk '/addr / {print $2;exit}')
+[[ $original =~ ^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$ ]] || exit 1
+
+restore() {
+    if [[ ! -L "$driver/$port" ]]; then echo "$port" > "$driver/bind"; fi
+    systemctl start bluetooth
+}
+trap restore EXIT
+for attempt in 1 2; do
+    if links=$(bt btmgmt --index 0 con) && [[ -z $links ]]; then
+        systemctl stop bluetooth
+        echo "$port" > "$driver/unbind"
+        sleep 1
+        echo "$port" > "$driver/bind"
+        for i in {1..12}; do
+            sleep 1
+            if bt btmgmt --index 0 info | grep -Fq "addr $original "; then break; fi
+        done
+        systemctl start bluetooth
+        for i in {1..10}; do
+            sleep 1
+            if bt bluetoothctl show "$original" | grep -q 'Powered: yes'; then
+                bt btmgmt --index 0 connectable off
+                trap - EXIT
+                echo ready >&3
+                exit 0
+            fi
+        done
+    fi
+    if [[ $attempt == 1 ]]; then
+        echo 'Bluetooth busy or unavailable. Retrying before any input.'
+        sleep 3
+    fi
+done
+exit 1

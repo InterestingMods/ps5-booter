@@ -91,3 +91,32 @@ class BootDelayTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     setup_ui.save_delay(invalid)
                 self.assertEqual(setup_ui.read(),settings)
+
+
+class RadioRecovery(unittest.TestCase):
+    @patch('macros.RECOVERY')
+    @patch('macros.recover',return_value=False)
+    @patch('macros.keyboard')
+    def test_failed_recovery_stops_before_input(self, keyboard, recover, endpoint):
+        endpoint.is_socket.return_value=True
+        macros.lock.acquire()
+        macros.run({'delay':20},macros.PRESET)
+        recover.assert_called_once()
+        keyboard.assert_not_called()
+        self.assertFalse(macros.active())
+
+    def test_keyboard_control(self):
+        import socket, threading
+        a,b=socket.socketpair()
+        c,d=socket.socketpair()
+        with a,b,c,d:
+            b.settimeout(2)
+            done=threading.Event()
+            worker=threading.Thread(target=macros.control_loop,args=(a,c,done),daemon=True)
+            worker.start()
+            for request,reply in [(b'\x70',b'\0'),(b'\x60',b'\xa0\0'),(b'\x41',b'\xa1'+bytes(8))]:
+                b.sendall(request)
+                self.assertEqual(b.recv(12),reply)
+            b.sendall(b'\x15')
+            self.assertTrue(done.wait(2))
+            worker.join(1)

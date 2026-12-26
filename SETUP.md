@@ -67,7 +67,7 @@ The server can identify the console when the PS5 pairs with it as a Bluetooth ke
 4. If prompted, type the six digits from the TV into the web page within 25 seconds. Keep leading zeros. Select **Confirm code**. Don’t send the code to anyone.
 5. Check that the PS5 Bluetooth address filled in. Choose **Save settings**.
 
-The keyboard code is temporary. Booter doesn’t save it. Linux keeps the pairing so you normally won’t have to enter a new code. A keyboard may show as disconnected after setup. That’s expected.
+The keyboard code is temporary. Booter doesn’t save it. The dedicated installer keeps keyboard bonds in a separate Bluetooth profile. If your PS5 remembers an old keyboard after a reinstall, remove just that keyboard on the PS5 before pairing again. Leave your DualSense paired. A keyboard may show as disconnected after setup. That’s expected.
 
 ![Example pairing screen with a sample code](docs/pairing.png)
 
@@ -87,7 +87,7 @@ Set **Boot delay** to the time your PS5 needs to reach Welcome. Start with 20 se
 
 Select **Save macro**. Changes apply the next time Booter starts the console. Check the highlighted user and app order first. Booter can’t see your screen. Try **Options → Keep in Home** on your app if available, then check the position after a restart.
 
-The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
+On a supported Pi with the built-in UART adapter, Booter restores Bluetooth after wake and retries a busy radio before sending keys. If a connection drops during a sequence, Booter stops to avoid repeating presses. The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
 
 ## Troubleshooting
 
@@ -109,8 +109,10 @@ To undo the dedicated keyboard configuration installed by this project, close an
 
 ```sh
 sudo systemctl disable --now ps5-booter-pair.socket
+if systemctl cat ps5-booter-recover.socket >/dev/null 2>&1; then
+  sudo systemctl disable --now ps5-booter-recover.socket
+fi
 sudo rm -f /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf
 sudo systemctl daemon-reload
 sudo systemctl restart bluetooth
-sudo bluetoothctl reset-alias
 ```
