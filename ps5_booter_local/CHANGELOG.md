@@ -1,3 +1,7 @@
+## 0.1.3
+
+- Change the boot timer in Setup or Macro. Both views use the same value. Local remains power only.
+
 ## 0.1.2
 
 - Simplified the setup panel and removed the install prompt in Home Assistant.
