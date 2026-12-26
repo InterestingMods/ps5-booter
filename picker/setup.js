@@ -12,7 +12,7 @@ async function api(path, body) {
   const response = await fetch(path, body === undefined ? {} : {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
   })
-  if (response.status === 409) throw Error('Finish keyboard pairing first.')
+  if (response.status === 409) throw Error('Finish pairing or wait for the running macro.')
   if (!response.ok) throw Error('Check your settings and the connection to the Bluetooth server.')
   return response.json()
 }
@@ -64,6 +64,8 @@ function displaySaved(data) {
 let nativeRadio = false
 async function platform() {
   const info = await api('runtime')
+  q('#haInstall').hidden=!!info.homeAssistant || window.self!==window.top || location.pathname.includes('hassio_ingress')
+  if (info.mqtt) { q('#deviceInfo').hidden=false; q('#deviceInfo').textContent=info.mqtt }
   if (!info.native && !info.desktop) return
   nativeRadio = info.native
   if (nativeRadio) {
@@ -130,7 +132,14 @@ q('#wake').onclick=async()=>{
   try {
     const result=await api('wake',saved)
     out.textContent=result.message
-    if (result.message==='Wake request accepted.') {
+    if (result.running) {
+      for (let i=0;i<230;i++) {
+        await new Promise(done=>setTimeout(done,2000))
+        const macro=await api('macro')
+        out.textContent=macro.status || result.message
+        if (!macro.active) break
+      }
+    } else if (result.message==='Wake request accepted.') {
       for (let i=saved.delay;i>0;i--) {
         out.textContent='Wake request accepted. Check the TV in '+i+'s.'
         await new Promise(done=>setTimeout(done,1000))
@@ -202,7 +211,7 @@ async function refreshKeyboard() {
 }
 
 function pairingMode(active) {
-  for (const el of [...tabs,q('#libraryTab'),q('#next'),q('#back'),q('#startPair'),q('#consoleMac')])
+  for (const el of [...tabs,q('#macroTab'),q('#next'),q('#back'),q('#startPair'),q('#consoleMac')])
     el.disabled=active
   q('#stopPair').hidden=!active
   q('#known').hidden=active
@@ -272,3 +281,98 @@ q('#sendPin').onclick=()=>{
 }
 q('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q('#sendPin').click()}}
 init().catch(err=>notice.textContent=err.message)
+
+let original, preset, draft
+const names = {enter:'Enter / X',up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right',escape:'Esc / Back',pause:'Pause / PS'}
+function showMacro(open) {
+  q('#setupPanel').hidden=open
+  q('#macroPanel').hidden=!open
+  q('#setupTab').classList.toggle('active',!open)
+  q('#macroTab').classList.toggle('active',open)
+}
+showMacro(false)
+q('#setupTab').onclick=()=>showMacro(false)
+q('#macroTab').onclick=async()=>{
+  showMacro(true)
+  if (draft) return
+  q("#macroPanel .panel").querySelectorAll("button").forEach(b=>b.disabled=true)
+  try {
+    const data=await api('macro')
+    q("#macroPanel .panel").querySelectorAll("button").forEach(b=>b.disabled=false)
+    original=data.steps
+    preset=data.preset
+    q('#macroHint').textContent=data.supported?
+      'Your keyboard is ready. Saving changes the next boot.':
+      'You can save steps here. Running them needs a paired Linux keyboard server. This setup currently supports power only.'
+    loadSteps(original)
+  } catch {
+    q('#macroHint').textContent='Update your Bluetooth server to use macros.'
+  }
+}
+function summary() {
+  const total=draft.reduce((sum,s)=>sum+s.count,0)
+  const waits=draft.reduce((sum,s)=>sum+s.wait,0)
+  const valid=total<=80 && waits<=180 && draft.every(s=>Number.isInteger(s.count) && s.count>=1 && s.count<=20 && Number.isInteger(s.wait) && s.wait>=0 && s.wait<=60)
+  q('#summary').textContent=!valid?'Use 1–20 presses and 0–60 seconds per step. Limit the full macro to 80 presses and 180 seconds of waits.':
+    total?total+' presses · '+waits+'s of waits after the '+(saved.delay||20)+'s boot delay':'Power only · No keys will be sent.'
+  const same=steps=>JSON.stringify(draft)===JSON.stringify(steps)
+  for (const [id,steps] of [['none',[]],['login',preset.slice(0,2)],['media',preset]])
+    q('#'+id).setAttribute('aria-pressed',String(same(steps)))
+  q('#saveMacro').disabled=!valid||same(original)
+  q('#resetMacro').disabled=same(original)
+  q('#addStep').disabled=draft.length>=32
+  q('#macroFeedback').textContent=same(original)?'Saved on your server.':'Unsaved changes'
+}
+function loadSteps(steps) {
+  draft=steps.map(({key,wait,count})=>({key,wait,count}))
+  const list=q('#sequence')
+  list.replaceChildren()
+  draft.forEach((step,i)=>{
+    const row=document.createElement('li')
+    row.innerHTML='<small></small><label>Key<select></select></label><label>Wait (s)<input type="number" min="0" max="60"></label><label>Presses<input type="number" min="1" max="20"></label><div class="stepButtons"></div>'
+    row.querySelector('small').textContent=i+1
+    const select=row.querySelector('select')
+    for (const [key,name] of Object.entries(names)) select.add(new Option(name,key))
+    select.value=step.key
+    select.onchange=()=>{step.key=select.value;summary()}
+    row.querySelectorAll('input').forEach((field,n)=>{
+      const prop=n?'count':'wait'
+      field.value=step[prop]
+      field.oninput=()=>{step[prop]=field.valueAsNumber;summary()}
+    })
+    for (const [label,delta] of [['↑',-1],['↓',1],['Remove',0]]) {
+      const button=document.createElement('button')
+      button.textContent=label
+      button.setAttribute('aria-label',(delta===0?'Remove':delta<0?'Move up':'Move down')+' step '+(i+1))
+      button.disabled=i+delta<0||i+delta>=draft.length
+      button.onclick=()=>{
+        draft.splice(i,1)
+        if(delta) draft.splice(i+delta,0,step)
+        loadSteps(draft)
+      }
+      row.querySelector('.stepButtons').append(button)
+    }
+    list.append(row)
+  })
+  summary()
+}
+q('#media').onclick=()=>loadSteps(preset)
+q('#login').onclick=()=>loadSteps(preset.slice(0,2))
+q('#none').onclick=()=>loadSteps([])
+q('#resetMacro').onclick=()=>loadSteps(original)
+q('#addStep').onclick=()=>{
+  loadSteps([...draft,{key:'enter',wait:1,count:1}])
+  q('#sequence li:last-child select').focus()
+}
+q('#saveMacro').onclick=async()=>{
+  const steps=draft.map(step=>({...step}))
+  q('#saveMacro').disabled=true
+  try {
+    await api('macro',steps)
+    original=steps
+    summary()
+  } catch(err) {
+    q('#macroFeedback').textContent=err.message
+    q('#saveMacro').disabled=false
+  }
+}

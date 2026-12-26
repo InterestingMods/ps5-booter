@@ -11,3 +11,4 @@
 !picker/**
 !ps5_booter/
 !ps5_booter/usb.py
+!macros.py

@@ -6,19 +6,11 @@ header{border-bottom:1px solid #e0e5ee;background:white}nav,main{max-width:1050p
 nav,.row,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
 nav{height:78px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.brand svg{width:36px}
 small,p{color:#66718a}small{font-size:14px}main{padding-top:9vh}h1{font-size:clamp(32px,5vw,44px);letter-spacing:-1.7px;margin:0}p{margin:12px 0 32px;line-height:1.5}
-#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #d6ddec;background:white;padding:11px 18px;border-radius:11px;font-weight:600}
 button:hover{border-color:#4360ef;color:#2641c9}button:focus-visible{outline:3px solid #94bfff;outline-offset:3px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:18px 12px 22px;border-radius:20px;overflow-wrap:anywhere;min-width:0;box-shadow:0 4px 10px #24385805}
-.tile[aria-pressed=true]{border-color:#3455ee;box-shadow:0 0 0 2px #3455ee;color:#2641c9}
-.tile[aria-pressed=true]:after{content:'✓';position:absolute;top:12px;right:12px;background:#3455ee;color:white;border-radius:50%;font-size:14px;line-height:24px;width:24px}
-.art{height:160px;width:100%;display:grid;place-items:center;font-size:46px;color:#4360ef}.art img{width:100%;height:145px;object-fit:contain}
-.add{border:2px dashed #cbd4e6;color:#556483;background:transparent;justify-content:center}.add b{font-size:34px;font-weight:400}
 .row{margin:30px 0;padding:22px 24px;background:#e8edfb;border-radius:16px;flex-wrap:wrap}.row strong{display:block;margin-top:5px;overflow-wrap:anywhere}
-dialog{border:0;padding:30px;border-radius:20px;width:min(410px,94vw);color:inherit}dialog::backdrop{background:#10193666}
 input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-radius:10px}label{font-size:14px;font-weight:600}
 .actions{justify-content:flex-end}#save{background:#3455ee;color:white}h2{margin-top:0}#message{color:#a32a39}
-@media(max-width:720px){#cards{grid-template-columns:repeat(2,1fr);gap:12px}main{padding:38px 18px}.art{height:114px}.art img{height:105px}.row{padding:16px}}
 [hidden]{display:none!important}nav .tabs{display:flex;gap:4px}nav button{font-size:14px;background:transparent;border:0;padding:10px 14px}nav button.active{color:#2641c9;background:#e8edfb}
 #setupPanel{max-width:760px;margin:auto}.panel{background:white;border:1px solid #dee4ee;border-radius:20px;padding:26px;margin:18px 0}.panel h2{font-size:21px;margin:0 0 9px;letter-spacing:-.5px}.panel p{font-size:15px;margin:0 0 20px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.primary{background:#3455ee;color:white}.primary:hover{background:#253fc7;color:white}button:disabled{opacity:.5;cursor:progress}#details{overflow-wrap:anywhere;line-height:1.5}#details div{padding:10px 0;border-bottom:1px solid #edf0f6;font-size:14px}#details b{display:block;margin-bottom:4px}#notice{margin-top:12px;color:#2641c9}#setupPanel .actions{flex-wrap:wrap}summary{cursor:pointer;color:#3455ee;font-weight:600}details{margin:20px 0;line-height:1.6}#haLink{display:inline-block;color:#2641c9}main{padding-top:6vh;padding-bottom:50px}
 @media(max-width:560px){nav{padding:0 14px}.brand{font-size:17px;gap:7px}.brand svg{width:28px}nav button{padding:9px}.grid{display:block}.panel{padding:18px}.actions button{font-size:14px;padding:10px}}
@@ -35,8 +27,22 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 .eyebrow{font-size:12px;color:#3455ee;letter-spacing:.11em;font-weight:700}#ready h1{margin-top:15px}
 #powerResult{margin:18px 0 0}#setupPanel details p{margin:16px 0}#setupPanel summary{font-size:15px}
 @media(max-width:560px){#steps{gap:3px}#steps button{font-size:13px}#steps b{display:grid;margin:0 auto 6px}#configuration,#ready{padding:20px}#ready button{display:block;margin-top:10px;width:100%}}
+#macroPanel{max-width:760px;margin:auto}
+#presets,.tools,.stepButtons{display:flex;flex-wrap:wrap;gap:8px}
+#presets button,.tools button,.stepButtons button{font-size:14px;padding:10px 12px}
+#presets button[aria-pressed=true]{background:#e8edff;color:#2743c0;border-color:#3455ee}
+#sequence{list-style:none;padding:0;margin:8px 0 18px}
+#sequence li{display:grid;grid-template-columns:24px 1fr 88px 88px auto;gap:10px;align-items:center;border-bottom:1px solid #e7ebf4;padding:12px 0}
+#sequence input,#sequence select{margin:5px 0 0;min-width:0;width:100%;background:white;font:inherit;padding:9px;border:1px solid #ced6e5;border-radius:9px;color:inherit}
+#sequence label{color:#43506c;font-size:13px;min-width:0}
+.stepButtons{align-self:end;gap:4px}.stepButtons button{padding:8px 10px}
+#sequence button:disabled{cursor:default}
+#summary{font-size:14px;color:#2743c0;line-height:1.6;background:#f1f5ff;padding:14px;border-radius:12px;margin:18px 0 0}
+#macroFeedback{margin:12px 0;color:#2543ad}
+#deviceInfo{margin:18px 0;line-height:1.5}
+@media(max-width:640px){main{padding:32px 14px}#sequence li{grid-template-columns:20px 1fr 62px 62px;gap:6px}.stepButtons{grid-column:2/-1;justify-content:flex-end}.brand{font-size:16px}nav button{padding:8px}.panel{padding:16px}}
 </style>
-<header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="libraryTab">Apps</button></div></nav></header>
+<header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="macroTab">Macro</button></div></nav></header>
 <main><section id="setupPanel">
 <div hidden id="runtime" class="row" style="margin-top:0"><span id="radioInfo"></span><button id="runtimeAction" type="button">Check again</button></div>
 <div id="ready" hidden>
@@ -97,77 +103,29 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <div class="actions"><button type="button" id="back" hidden>Back</button><button id="next" type="submit" class="primary">Continue</button></div>
 </form>
 </div>
-<details><summary>Use Home Assistant</summary><p>Install the PS5 Booter app, then enter the server’s local IP and Booter password in Configuration. Start the app and open its web UI. Both views share your settings.</p><a id="haLink" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter" target="_blank" rel="noopener">Add to Home Assistant ↗</a></details>
-</section><section id="library" hidden><h1>Choose an app</h1><p>Select a default app or add your own. Changes save on your Booter host.</p>
-<div id="cards"></div>
-<div class="row"><div aria-live="polite"><small>Selected app</small><strong id="current"></strong></div><button id="edit">Edit app</button></div>
-<small>Choosing an app here leaves the console unchanged.</small></section><p id="message" role="alert"></p></main>
-<dialog><form><h2></h2><label>App name<input id="name" maxlength="64" required></label>
-<label>Image (optional)<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
-<div class="actions"><button type="button" id="cancel">Cancel</button><button id="save">Save app</button></div></form></dialog>
-<script>
-const $=s=>document.querySelector(s), dialog=$('dialog'), nameInput=$('#name'), file=$('#file')
-let state,editing
-function uniqueId(){
- const hex=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
- return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
-}
-function showSetup(enabled){
- $('#setupPanel').hidden=!enabled;$('#library').hidden=enabled
- $('#setupTab').classList.toggle('active',enabled);$('#libraryTab').classList.toggle('active',!enabled)
-}
-showSetup(true)
-$('#setupTab').onclick=()=>showSetup(true)
-$('#libraryTab').onclick=()=>showSetup(false)
-async function store(next){
- const r=await fetch('preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)})
- if(!r.ok)throw Error('Unable to save. Check the name and image size.')
- state=next;render()
-}
-function render(){
- $('#message').textContent=''
- const cards=$('#cards');cards.replaceChildren()
- for(const app of state.items){
-  const el=document.createElement('button'), art=document.createElement('span')
-  el.className='tile';art.className='art'
-  if(app.image){const img=new Image();img.alt='';img.src=app.image.replace(/^\//,"");art.append(img)}
-  else art.textContent=app.name.slice(0,1).toUpperCase()
-  const active=app.id===state.selected
-  el.setAttribute('aria-pressed',active)
-  if(active)$('#current').textContent=app.name
-  el.append(art,app.name);el.onclick=()=>store({...state,selected:app.id}).catch(report);cards.append(el)
- }
- const add=document.createElement('button');add.className='tile add';add.innerHTML='<b>+</b>Add app';add.onclick=()=>openEditor(null);cards.append(add)
-}
-function report(e){$('#message').textContent=e.message}
-function openEditor(app){
- editing=app;file.value='';nameInput.value=app?.name||'';nameInput.setCustomValidity('')
- $('dialog h2').textContent=app?'Edit app':'Add app';dialog.showModal()
-}
-$('#edit').onclick=()=>openEditor(state.items.find(a=>a.id===state.selected))
-$('#cancel').onclick=()=>dialog.close()
-nameInput.oninput=()=>nameInput.setCustomValidity('')
-file.onchange=()=>{if(!nameInput.value&&file.files.length)nameInput.value=file.files[0].name.replace(/\.[^.]+$/,'').slice(0,64)}
-async function thumbnail(f){
- const img=new Image(),url=URL.createObjectURL(f)
- try{
-  img.src=url;await img.decode()
-  const canvas=document.createElement('canvas'), scale=384/Math.max(img.naturalWidth,img.naturalHeight)
-  canvas.width=Math.max(1,img.naturalWidth*scale);canvas.height=Math.max(1,img.naturalHeight*scale)
-  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL()
- }finally{URL.revokeObjectURL(url)}
-}
-$('dialog form').onsubmit=async e=>{
- e.preventDefault()
- try{
-  const name=nameInput.value.trim(),id=editing?.id||uniqueId()
-  const items=state.items.slice()
-  if(!name||items.some(a=>a.id!==id&&a.name.toLowerCase()===name.toLowerCase()))throw Error('Enter a unique app name.')
-  const image=file.files.length?await thumbnail(file.files[0]):editing?.image||''
-  const app={name,id,image}
-  if(editing)items[items.indexOf(editing)]=app;else items.push(app)
-  await store({selected:id,items});dialog.close()
- }catch(err){nameInput.setCustomValidity(err.message);nameInput.reportValidity()}
-}
-fetch('preferences').then(r=>r.json()).then(data=>{state=data;render()}).catch(report)
-</script><script src="setup.js"></script></html>
+<p id="deviceInfo" hidden></p>
+<details hidden id="haInstall"><summary>Use Home Assistant</summary><p>Install PS5 Booter Bridge, then enter the server’s local IP and Booter password in Configuration. Start the app and open its web UI. Both views share your settings.</p><a id="haLink" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter" target="_blank" rel="noopener">Add to Home Assistant ↗</a></details>
+</section>
+<section id="macroPanel" hidden>
+<span class="eyebrow">AFTER POWER ON</span>
+<h1>Boot macro</h1>
+<p>Choose what happens after the boot delay. Each step waits once, then presses the key as many times as you choose.</p>
+<div class="panel">
+<h2>Start with a preset</h2>
+<p id="macroHint" role="status">Loading your saved steps…</p>
+<div id="presets">
+<button id="none">Power only</button><button id="login">Sign in</button>
+<button id="media">Media · App Library</button>
+</div>
+<div id="summary"></div>
+<ol id="sequence"></ol>
+<div class="tools"><button id="addStep">+ Add step</button><button id="resetMacro">Undo changes</button></div>
+<p id="macroFeedback" role="status"></p>
+<button id="saveMacro" class="primary">Save macro</button>
+</div>
+<details><summary>Make a shorter route</summary>
+<p>On your PS5, highlight an app and try Options → Keep in Home if available. Check its position after restarting. Count moves from the highlighted tile and use those directions here. Booter cannot see the screen.</p>
+<p>The Media preset confirms Welcome and the highlighted user with Enter, opens Media and moves right five times to App Library. It opens the library, moves down once and right five times, then confirms twice. Check your layout before running it.</p>
+</details>
+</section></main>
+<script src="setup.js"></script></html>

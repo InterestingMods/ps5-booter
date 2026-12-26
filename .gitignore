@@ -28,3 +28,4 @@ __pycache__/
 !/docker_radio.py
 !/start
 !/ps5_booter_local/
+!/macros.py

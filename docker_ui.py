@@ -16,8 +16,8 @@ import setup_ui
 PORT = int(os.environ.get('BOOTER_PORT', '8770'))
 TUNNEL = os.environ.get('BOOTER_TUNNEL_PORT')
 NATIVE = os.environ.get('BOOTER_NATIVE') == '1'
-ROUTES = {'GET': {'/setup','/keyboard','/controllers','/preferences'},
-          'POST': {'/setup','/check','/pair','/wake','/preferences'}}
+ROUTES = {'GET': {'/setup','/keyboard','/controllers','/macro','/power'},
+          'POST': {'/setup','/check','/pair','/wake','/macro'}}
 sessions = {}
 mutation = threading.Lock()
 
@@ -126,7 +126,7 @@ class Panel(Picker):
         if not self.authorized():
             return
         if self.path=='/runtime':
-            data = {'desktop':True,'native':NATIVE,'tunnel':bool(TUNNEL)}
+            data = {'homeAssistant':bool(os.getenv('BOOTER_HA')), 'desktop':True,'native':NATIVE,'tunnel':bool(TUNNEL)}
             if NATIVE:
                 data.update(setup_ui.radio_status())
             self.reply(json.dumps(data).encode())
@@ -155,7 +155,7 @@ class Panel(Picker):
                 length = int(self.headers.get('Content-Length','0'))
             except ValueError:
                 return self.send_error(400)
-            if not 0<length<=(10_000_000 if self.path=='/preferences' else 4096):
+            if not 0<length<=4096:
                 return self.send_error(413)
             body = self.rfile.read(length)
             if self.path=='/connect' and not TUNNEL:

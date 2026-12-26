@@ -11,7 +11,7 @@ CMD ["python", "docker_radio.py"]
 
 FROM base AS web
 RUN install -d -o 10001 -g 10001 /data
-COPY app_picker.py console_state.py pairing.py setup_ui.py docker_ui.py ./
+COPY app_picker.py macros.py console_state.py pairing.py setup_ui.py docker_ui.py ./
 COPY picker/ picker/
 COPY ps5_booter/usb.py ps5_booter/
 ENV BOOTER_DATA=/data

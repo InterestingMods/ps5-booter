@@ -1,4 +1,4 @@
-"""Forward only the Booter setup and library endpoints from HA Ingress."""
+"""Forward only the Booter setup and macro endpoints from HA Ingress."""
 import base64
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,12 +9,14 @@ import threading
 import time
 from pathlib import Path
 if __package__:
+    from . import device
     from .usb import controllers
 else:
+    import device
     from usb import controllers
 
-ROUTES = {'GET': {'/', '/runtime', '/setup.js', '/assets/y2jb.png','/assets/ps5bd-jb.png','/assets/webkit.svg',
-                  '/setup','/preferences','/keyboard','/controllers'}, 'POST': {'/setup','/preferences','/keyboard','/controllers','/check','/wake','/pair'}}
+ROUTES = {'GET': {'/', '/runtime', '/setup.js', '/power',
+                  '/setup','/macro','/keyboard','/controllers'}, 'POST': {'/setup','/macro','/keyboard','/controllers','/check','/wake','/pair'}}
 
 
 def server():
@@ -49,18 +51,38 @@ def dashboard_wake():
         conn.close()
 
 
+def power():
+    conn, headers = server()
+    try:
+        conn.request('GET', '/power', headers=headers)
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError
+        return json.loads(response.read())['power']
+    finally:
+        conn.close()
+
+
+next_wake = 0
+wake_lock = threading.Lock()
+
+
+def press():
+    global next_wake
+    with wake_lock:
+        if time.monotonic() < next_wake:
+            return 'Ignored duplicate wake request.'
+        next_wake = time.monotonic() + 30
+    return dashboard_wake()
+
+
 def dashboard_commands(stream):
-    next_wake = 0
     for line in stream:
         try:
             if json.loads(line) != {'command':'wake'}:
                 print('Ignored unknown dashboard command.')
                 continue
-            if time.monotonic() < next_wake:
-                print('Ignored duplicate wake request.')
-                continue
-            next_wake = time.monotonic() + 30
-            print('PS5 Booter:', dashboard_wake())
+            print('PS5 Booter:', press())
         except (ValueError, KeyError, TypeError, OSError, http.client.HTTPException):
             print('Dashboard request failed. Check the command and Bridge configuration.')
 
@@ -74,7 +96,7 @@ class Ingress(BaseHTTPRequestHandler):
         try:
             conn, headers = server()
             size = int(self.headers.get('Content-Length',0))
-            if not 0 <= size <= (512 if self.path == '/pair' else 10000000):
+            if not 0 <= size <= (512 if self.path == '/pair' else 4096):
                 return self.send_error(413)
         except (ValueError,KeyError):
             return self.send_error(400,'Check the Booter server IP address and password in Configuration. The password must be at least 16 characters.')
@@ -86,6 +108,8 @@ class Ingress(BaseHTTPRequestHandler):
             if response.status == 401:
                 return self.send_error(502,'Check the Booter server password in Configuration.')
             data = response.read()
+            if self.path == '/runtime' and response.status == 200:
+                data = json.dumps(dict(json.loads(data), homeAssistant=True, mqtt=device.status)).encode()
             if self.path == '/controllers' and response.status == 200:
                 devices = json.loads(data)['devices']
                 seen = {d['address'] for d in devices}
@@ -107,5 +131,6 @@ class Ingress(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    threading.Thread(target=device.run, args=(power, press), daemon=True).start()
     threading.Thread(target=dashboard_commands, args=(sys.stdin,), daemon=True).start()
     ThreadingHTTPServer(('0.0.0.0',8099),Ingress).serve_forever()

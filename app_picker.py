@@ -1,8 +1,9 @@
-"""Local display preferences for PS5 Booter."""
+"""Setup and navigation for PS5 Booter."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
-import re
+import macros
+import console_state
 import webbrowser
 import base64
 import hmac
@@ -16,44 +17,7 @@ PAIR = pairing.Pairing()
 
 ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'picker'
-STATE = setup_ui.DATA / 'preferences'
-DEFAULTS = {'Y2JB':'y2jb.png', 'WebKit':'webkit.svg', 'PS5 BD-JB':'ps5bd-jb.png'}
 FILES = {'/setup.js':('setup.js','application/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8')}
-for filename in DEFAULTS.values():
-    FILES['/assets/'+filename] = ('assets/'+filename, 'image/svg+xml' if filename.endswith('svg') else 'image/png')
-
-
-def preferences():
-    if STATE.exists():
-        return json.loads(STATE.read_text())
-    return {'selected':'Y2JB', 'items':[
-        {'id':name, 'name':name, 'image':'/assets/'+filename}
-        for name,filename in DEFAULTS.items()]}
-
-
-def save(data):
-    items = data['items']
-    if not isinstance(items,list) or not 1 <= len(items) <= 64:
-        raise ValueError
-    ids, names = set(), set()
-    clean = []
-    for item in items:
-        key, name, image = (item[k] for k in ('id','name','image'))
-        if key not in DEFAULTS and not re.fullmatch(r'[a-f0-9-]{36}',key):
-            raise ValueError
-        if not name.strip() or len(name)>64 or name.casefold() in names or key in ids:
-            raise ValueError
-        if image and image not in {"/assets/"+f for f in DEFAULTS.values()} and not re.fullmatch(r'data:image/png;base64,[A-Za-z0-9+/]+=*',image):
-            raise ValueError
-        ids.add(key)
-        names.add(name.casefold())
-        clean.append(dict(id=key,name=name,image=image))
-    if data['selected'] not in ids or not set(DEFAULTS) <= ids:
-        raise ValueError
-    STATE.parent.mkdir(exist_ok=True)
-    tmp = STATE.with_suffix('.tmp')
-    tmp.write_text(json.dumps(dict(selected=data['selected'],items=clean)))
-    tmp.replace(STATE)
 
 
 class Picker(BaseHTTPRequestHandler):
@@ -92,8 +56,13 @@ class Picker(BaseHTTPRequestHandler):
             self.reply(json.dumps(setup_ui.keyboard_status(pairing.available())).encode())
         elif self.path == '/setup':
             self.reply(json.dumps(setup_ui.read()).encode())
-        elif self.path == '/preferences':
-            self.reply(json.dumps(preferences()).encode())
+        elif self.path == '/macro':
+            self.reply(json.dumps(macros.report()).encode())
+        elif self.path == '/power':
+            config = setup_ui.read()
+            if not all(config.get(k) for k in ('ip','console','controller')):
+                return self.send_error(409)
+            self.reply(json.dumps({'power':console_state.state(config['ip'])}).encode())
         elif self.path in FILES:
             file, mime = FILES[self.path]
             self.reply((UI/file).read_bytes(),mime)
@@ -103,17 +72,19 @@ class Picker(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if (self.path not in ('/preferences','/setup','/check','/wake','/pair')
+        if (self.path not in ('/macro','/setup','/check','/wake','/pair')
                 or self.headers.get('Origin','') not in ('http://'+self.headers.get('Host',''), 'https://'+self.headers.get('Host',''))
                 or self.headers.get('Content-Type') != 'application/json'):
             return self.send_error(403)
         try:
             size = int(self.headers.get('Content-Length',0))
-            if not 0 < size <= 10_000_000:
+            if not 0 < size <= 4096:
                 return self.send_error(413)
             if self.path == '/pair' and size > 512:
                 return self.send_error(413)
             data = json.loads(self.rfile.read(size))
+            if macros.active() and self.path in ('/macro','/setup','/pair'):
+                return self.send_error(409)
             if self.path == '/pair':
                 try:
                     result = PAIR.request(data)
@@ -122,11 +93,11 @@ class Picker(BaseHTTPRequestHandler):
                 except OSError:
                     result = {'phase':'error', 'message':'Pairing ended. Start again.'}
                 return self.reply(json.dumps(result).encode())
-            if PAIR.active() and self.path in ('/wake','/setup'):
+            if PAIR.active() and self.path in ('/wake','/setup','/macro'):
                 return self.send_error(409, 'Finish keyboard pairing first.')
             if self.path == '/wake':
                 try:
-                    result = setup_ui.wake(data)
+                    result = macros.wake(data)
                 except OSError:
                     result = {'message':'Wake service unavailable. Check the installation on your Bluetooth server.'}
                 except ValueError as exc:
@@ -135,7 +106,7 @@ class Picker(BaseHTTPRequestHandler):
             if self.path in ('/setup','/check'):
                 fn = setup_ui.save if self.path == '/setup' else setup_ui.check
                 return self.reply(json.dumps(fn(data)).encode())
-            save(data)
+            macros.save(data)
         except (ValueError,KeyError,TypeError,AttributeError):
             return self.send_error(400)
         self.reply(b'{}')
