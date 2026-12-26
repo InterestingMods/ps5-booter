@@ -27,3 +27,4 @@ __pycache__/
 !/docker_ui.py
 !/docker_radio.py
 !/start
+!/ps5_booter_local/
