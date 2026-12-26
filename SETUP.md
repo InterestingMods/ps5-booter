@@ -75,6 +75,18 @@ The keyboard code is temporary. Booter doesn’t save it. Linux keeps the pairin
 
 Shut down the PS5 completely. Wait until the light goes dark and leave the DualSense off. Select **Turn on PS5** once. The timer estimates when the screen should be ready. Check the TV before retrying.
 
+## Choose a macro
+
+Leave **Power only** selected for your first boot. After you pair your Linux server as a keyboard, open **Macro**.
+
+- **Sign in** confirms Welcome and picks the highlighted user.
+- **Media · App Library** adds the route I use on my PS5. It presses Right five times on Media, opens App Library, goes Down once, then Right five more times and confirms twice.
+- **Add step** adds one key. Set the wait before the first press and how many times to press it. Use the arrows to change the order.
+
+Select **Save macro**. Changes apply the next time Booter starts the console. Check the highlighted user and app order first. Booter can’t see your screen. Try **Options → Keep in Home** on your app if available, then check the position after a restart.
+
+The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
+
 ## Troubleshooting
 
 | What you see | What to try |
@@ -87,7 +99,7 @@ Shut down the PS5 completely. Wait until the light goes dark and leave the DualS
 | Wake failed | Check the controller is off, the adapter is free and both addresses are Bluetooth addresses. Check `journalctl -u ps5-booter-web` on the server. |
 | Home Assistant can’t connect | Check the server runs with `--lan`, the two hosts can reach each other on port 8765 and the password matches. |
 
-## Update or undo keyboard mode
+## Updates
 
 To update, run `git pull --ff-only` from the project directory and rerun the installer with the same options. Saved settings live in `icons/`. Keep that directory private.
 

@@ -1,15 +1,13 @@
-## Already running PS5 Booter on a Pi?
+## Turn on your PS5 from the couch
 
-**Install Bridge.** Open the PS5 Booter panel in Home Assistant and tap **Turn on PS5**. It works even when the console is fully off.
+Even if you shut it down completely. Tap **Turn on** in Home Assistant and your Raspberry Pi sends the Bluetooth wake signal.
 
-Your Pi or Linux server handles Bluetooth. Home Assistant can be in another room, and its Bluetooth adapter stays free for sensors and locks.
+**Already using PS5 Booter on your Pi?** Pick this app. Your controller pairing and settings stay where they are.
 
-### Keep your existing setup
+1. Install **Bridge** and open **Configuration**.
+2. Enter the Pi’s IP address and Booter password.
+3. Save, start Bridge and open the web UI.
 
-Enter your server’s IP address and Booter password under **Configuration**. Save, start Bridge and select **Open web UI**. Your console settings and pairing stay on the server.
+The **Documentation** tab shows where to find your password and how to put the button on your dashboard.
 
-Starting fresh? [Set up a Bluetooth server](https://github.com/InterestingMods/ps5-booter#setup) or choose [PS5 Booter Local](https://github.com/InterestingMods/ps5-booter/tree/main/ps5_booter_local) if your Home Assistant host has a dedicated adapter near the console. **You only need one app.**
-
-### One tap from your dashboard
-
-Add the button from the **Documentation** tab to turn on the console without opening the panel. Bridge uses your saved settings.
+[Set up a Pi first](https://interestingmods.github.io/ps5-booter/#setup) · [Get help on BadFeelings](https://discord.gg/eFXghZD9J)

@@ -1,36 +1,49 @@
-# Connect your server
+# Connect your Pi
 
-If your Pi already runs PS5 Booter with LAN access, keep it running. For a new server, follow the [Linux setup guide](https://github.com/InterestingMods/ps5-booter#setup) first.
+You only need two things from the computer running PS5 Booter. If you haven’t installed the server yet, [start here](https://interestingmods.github.io/ps5-booter/#setup).
 
-## 1. Fill in Configuration
+## 1. Get the address and password
 
-| Field | What to enter |
-| --- | --- |
-| Booter server IP address | Your Pi or Linux server’s local IPv4 address, such as `192.168.1.42`. Leave off the port. |
-| Booter server password | The generated password from your server. Keep the TV pairing code for the keyboard step. |
+On the Pi, run `hostname -I`. Look for a number like `192.168.1.42`. This is the **Booter server IP address**. Leave out the port.
 
-To find the password, run the matching command in the PS5 Booter folder on your server.
+For the **Booter server password**, use the command that matches your installation.
 
-- **Linux installer** — Run `cat ~/.config/ps5-booter/web.env` and copy only the value after `BOOTER_PASSWORD=`.
-- **Docker** — Run `cat .booter-password` and copy the password.
+- **Pi installer** — Run `cat ~/.config/ps5-booter/web.env`. Copy everything after `BOOTER_PASSWORD=`.
+- **Docker** — From the ps5-booter folder, run `cat .booter-password`.
 
-Older Linux installs keep the password in `icons/web.env`. Running the updated `./install-web --lan` moves it automatically.
+Your PlayStation password stays private. The six digits on the TV are only for pairing.
 
 ## 2. Open the panel
 
-Save, start Bridge and select **Open web UI**. If the console is already configured, you’re ready to use **Turn on PS5**.
+Enter both values in **Configuration**, save and start Bridge. Choose **Open web UI**. If you see **Turn on PS5**, you’re connected. Otherwise follow the three prompts to set up your console.
 
-For a new console, enter the PS5’s IP in **Console**. Connect your paired DualSense to the server with a USB data cable and select **Find USB controller**. Unplug it after detection.
+For the first test, shut down the PS5. Wait for its light to go dark. Leave the controller off and tap **Turn on PS5** once.
 
-With the Linux installer’s `--keyboard` option, follow **Keyboard** and enter a six-digit code only if your TV displays one. For Docker or power-only setup, [enter the Bluetooth addresses manually](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#power-only).
+## 3. Put it on your dashboard
 
-## Can’t connect?
+Already have the **Mosquitto broker** app and **MQTT** integration? Bridge should appear within a minute.
 
-Check that the server started with `--lan` and Home Assistant can reach it on port 8765. Bridge uses HTTP. Keep it on a trusted local network.
+1. Open **Settings → Devices & services → MQTT → Devices**.
+2. Choose **PS5 Booter**. Look for **Turn on** and **Console status**.
+3. Edit your dashboard, choose **Add card → By entity** and select those two entities.
 
-[Troubleshooting](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting) · [Report a problem](https://github.com/InterestingMods/ps5-booter/issues)
+If MQTT is new to you, install and start **Mosquitto broker** in the Home Assistant app store. Then go to **Settings → Devices & services** and configure the discovered MQTT integration. Bridge picks up the broker automatically. No extra password goes in the card.
 
-## Add a dashboard button
+The button runs the macro saved on your server. The status updates about every 30 seconds. An unreachable console may be off or disconnected. Booter cannot shut it down.
+
+## Want to open an app too?
+
+Use **Macro** on the paired Linux server. Start with **Sign in**, then try **Media · App Library**. Check the steps against your own TV before saving. A different tile order will open a different app.
+
+## Something stuck?
+
+- **Can’t connect** — Check you used the Pi’s IP and started the server with `--lan`. Keep port 8765 on a trusted home network. The connection uses HTTP.
+- **Old install** — Older versions stored the password in `icons/web.env`. [Update your server](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#updates) for the new location, device status and macro editor.
+- **No device** — Check Mosquitto and MQTT, then check the message under the power button. Bridge uses the default MQTT discovery prefix.
+
+[Ask on BadFeelings](https://discord.gg/eFXghZD9J) · [Report a bug](https://github.com/InterestingMods/ps5-booter/issues)
+
+## Optional button without MQTT
 
 Start Bridge and finish console setup first. As a Home Assistant administrator, edit your dashboard, add a **Manual** card and paste this YAML.
 

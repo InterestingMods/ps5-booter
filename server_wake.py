@@ -127,7 +127,7 @@ def wake(console, controller):
     validate_address(controller)
     if console == controller:
         raise ValueError("Console and controller addresses must differ.")
-    links = subprocess.run(["btmgmt","--index","0","con"], check=True,
+    links = subprocess.run(["btmgmt","--index","0","con"], input="\n", check=True,
                            capture_output=True, text=True, timeout=4)
     if links.stdout.strip():
         raise RuntimeError("Bluetooth is busy. Disconnect other devices first.")

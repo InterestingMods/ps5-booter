@@ -12,7 +12,7 @@ SOCKET = Path('/ipc/wake.sock')
 def detect():
     """Read BlueZ management information without changing adapter state."""
     try:
-        info = subprocess.run(['btmgmt','--index','0','info'],capture_output=True,
+        info = subprocess.run(['btmgmt','--index','0','info'],input='\n',capture_output=True,
                               text=True,timeout=4,check=True).stdout
     except (OSError,subprocess.SubprocessError):
         return {'available':False,'message':'No accessible Bluetooth adapter on hci0. Check the Linux host.'}

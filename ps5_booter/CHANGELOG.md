@@ -1,3 +1,9 @@
+## 0.4.0
+
+- Add a dashboard button and console status through MQTT discovery.
+- Edit the boot macro on an updated server.
+- Hide the install prompt inside Home Assistant.
+
 ## 0.3.0
 
 - Add a dashboard button to wake your PS5 with your existing Bridge settings. See Documentation for the card.

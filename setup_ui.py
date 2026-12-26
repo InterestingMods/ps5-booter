@@ -46,7 +46,7 @@ def save(data):
 
 def output(*args):
     try:
-        result = subprocess.run(args, text=True, capture_output=True, timeout=4)
+        result = subprocess.run(args, input='\n', text=True, capture_output=True, timeout=4)
         if not result.returncode:
             return result.stdout.strip()
     except (OSError,subprocess.TimeoutExpired):
