@@ -1,0 +1,17 @@
+# This working directory also contains private hardware experiments.
+# Publish only the files needed by the server and Home Assistant.
+/*
+!/.gitignore
+!/README.md
+!/app_picker.py
+!/setup_ui.py
+!/console_state.py
+!/install-web
+!/server_wake.py
+!/repository.yaml
+!/ps5_booter/
+!/picker/
+!/tests/
+__pycache__/
+.DS_Store
+*.pyc
