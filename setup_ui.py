@@ -78,13 +78,23 @@ def check(data):
                 keyboard=status or 'Pi input service unavailable',
                 paired=[line.split(' ',2)[-1] for line in paired.splitlines() if line.startswith('Device ')])
 
+def power(config):
+    result = console_state.state(config['ip'])
+    if result in ('on', 'standby') or os.environ.get('BOOTER_WAKE_SOCKET'):
+        return result
+    address = config.get('console')
+    if address and 'Connected: yes' in output('bluetoothctl','info',address):
+        return 'connected via Bluetooth'
+    return result
+
+
 def wake(data):
     config = validate(data)
     if config != read():
         raise ValueError("Save your settings first.")
     if not config.get("console") or not config.get("controller"):
         raise ValueError("Enter both Bluetooth addresses first.")
-    if console_state.state(config["ip"]) == "on":
+    if power(config) in ("on", "connected via Bluetooth"):
         return {"message":"Your PS5 is already on."}
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as sock:
         sock.settimeout(28)

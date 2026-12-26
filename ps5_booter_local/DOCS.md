@@ -1,21 +1,25 @@
-# PS5 Booter Local
+# First boot with Local
 
-Choose this app if the Home Assistant host is near your PS5 and has a dedicated, compatible Broadcom or Cypress Bluetooth Classic adapter on `hci0`. The app uses the console and paired controller Bluetooth addresses. Have both ready. It does not install a keyboard pairing agent or change BlueZ settings.
+Use this version if your Home Assistant machine has its own spare Bluetooth adapter near the PS5. If you already have a Pi running Booter, install **PS5 Booter Bridge** instead.
 
-**If you rely on Bluetooth sensors, locks or other devices on that adapter, use the separate PS5 Booter Bridge app with a dedicated Linux server instead.** Local briefly changes the radio address during wake and can interrupt other devices. Bluetooth proxies cannot provide the local adapter this app needs.
+## Check your hardware
 
-## First wake
+You need a dedicated Broadcom or Cypress Bluetooth Classic adapter on `hci0`, the first Bluetooth adapter Linux sees. A Bluetooth proxy won’t work. If Home Assistant runs inside a virtual machine, pass the adapter through to that machine.
 
-1. Start the app and choose **Open web UI**.
-2. Check the Bluetooth status. For a virtual machine the adapter must be available inside the guest.
-3. Enter your console's IPv4 address. Plug your paired DualSense into the host to try USB detection, or type the controller's Bluetooth address.
-4. Enter the PS5 Bluetooth address and save. Its Wi-Fi and wired addresses are different.
-5. With your PS5 powered off and the controller off, choose **Turn on PS5**.
+Local briefly changes the adapter’s address. Keep locks, sensors and other devices on a separate radio.
 
-## Permissions and storage
+## Connect the PS5
 
-The worker uses host networking and requests NET_ADMIN and NET_RAW for Bluetooth management. The panel serves the Home Assistant Supervisor through ingress. Settings live in the app data directory. The image build downloads a pinned, checksum-verified copy of the shared server code from this repository.
+1. Install Local, press **Start**, then **Open web UI**. There’s no server password to enter.
+2. On the PS5, open **Settings → Network → Connection Status → View Connection Status**. Enter the IPv4 address in Booter.
+3. Connect a DualSense that already wakes your PS5 to the Home Assistant machine with a USB data cable. Choose **Find USB controller**. Once it appears, unplug it. You can also enter its Bluetooth address by hand.
+4. Enter the PS5’s Bluetooth address and save. The Wi-Fi and wired addresses are different. If you don’t know it, the [Pi installer](https://interestingmods.github.io/ps5-booter/#setup) can find it through keyboard pairing.
+5. Shut the console down and wait for the power light to go dark. Leave your DualSense off and tap **Turn on PS5** once.
 
-The app was tested with simulated ingress. Live Home Assistant Bluetooth wake is still unverified.
+## What Local can do
 
-[Troubleshooting](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting) · [Report a problem](https://github.com/InterestingMods/ps5-booter/issues)
+Local is experimental. It handles power only. The keyboard and MQTT dashboard device are available through a separate Linux server and Bridge. Hardware wake inside Home Assistant still needs live testing.
+
+Local uses host networking and requests NET_ADMIN and NET_RAW to manage the Bluetooth radio. The web UI opens inside Home Assistant. Settings stay in the app’s data folder.
+
+[Get help on BadFeelings](https://discord.gg/eFXghZD9J) · [Report a bug](https://github.com/InterestingMods/ps5-booter/issues)

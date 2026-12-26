@@ -3,7 +3,6 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
 import macros
-import console_state
 import webbrowser
 import base64
 import hmac
@@ -62,7 +61,7 @@ class Picker(BaseHTTPRequestHandler):
             config = setup_ui.read()
             if not all(config.get(k) for k in ('ip','console','controller')):
                 return self.send_error(409)
-            self.reply(json.dumps({'power':console_state.state(config['ip'])}).encode())
+            self.reply(json.dumps({'power':setup_ui.power(config)}).encode())
         elif self.path in FILES:
             file, mime = FILES[self.path]
             self.reply((UI/file).read_bytes(),mime)
