@@ -46,3 +46,31 @@ class MacroTest(unittest.TestCase):
         self.assertEqual(button['command_topic'],device.COMMAND)
         self.assertEqual(sensor['state_topic'],device.STATE)
         self.assertNotIn('password',json.dumps(button))
+
+class RecoveryTest(unittest.TestCase):
+    @patch('macros.time.sleep')
+    @patch('macros.setup_ui.read',return_value={'delay':20,'console':'test'})
+    @patch('macros.supported',return_value=True)
+    @patch('macros.keyboard')
+    @patch('macros.send')
+    def test_recover_before_input(self, send, keyboard, supported, read, sleep):
+        from contextlib import nullcontext
+        keyboard.side_effect=[TimeoutError, nullcontext('keyboard')]
+        macros.lock.acquire()
+        macros.run(read(),macros.PRESET)
+        self.assertEqual(keyboard.call_count,2)
+        self.assertEqual(send.call_count,19)
+        self.assertFalse(macros.lock.locked())
+
+    @patch('macros.time.sleep')
+    @patch('macros.setup_ui.read',return_value={'delay':20,'console':'test'})
+    @patch('macros.supported',return_value=True)
+    @patch('macros.keyboard')
+    @patch('macros.send',side_effect=[None,OSError])
+    def test_no_replay(self, send, keyboard, supported, read, sleep):
+        macros.lock.acquire()
+        macros.run(read(),macros.PRESET)
+        self.assertEqual(keyboard.call_count,1)
+        self.assertEqual(send.call_count,2)
+        self.assertIn('interrupted',macros.status)
+        self.assertFalse(macros.lock.locked())

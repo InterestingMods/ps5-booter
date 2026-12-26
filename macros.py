@@ -62,7 +62,20 @@ def active():
 
 
 def report():
-    return dict(steps=read(), preset=PRESET, supported=supported(), active=active(), status=status)
+    message = status
+    running = active()
+    if EXTERNAL.exists():
+        state = setup_ui.output('systemctl','show','ps5-media','-p','SubState','--value')
+        running = running or state in ('start-pre','start')
+        if state == 'start-pre':
+            message = 'Restoring the Bluetooth keyboard…'
+        elif running:
+            message = 'Waiting for the console and sending the saved steps…'
+        elif state == 'failed':
+            message = 'Macro stopped. Check the TV and keyboard pairing before trying again.'
+        elif status:
+            message = 'Sequence finished. Check the TV.'
+    return dict(steps=read(), preset=PRESET, supported=supported(), active=running, status=message)
 
 
 @contextlib.contextmanager
@@ -91,26 +104,38 @@ def send(channel, key):
 
 def run(config, steps):
     global status
+    attempted = False
     try:
         status = 'Waiting for the console to boot…'
         time.sleep(config['delay'])
-        if setup_ui.read() != config or not supported():
-            status = 'Settings or pairing changed. Macro stopped.'
-            return
-        status = 'Connecting the keyboard…'
-        with keyboard(config['console']) as channel:
-            for index,(wait,key) in enumerate(expand(steps),1):
-                status = f'Input {index} · {key}'
-                time.sleep(wait)
-                send(channel,key)
-        status = 'Inputs sent. Check the console screen.'
+        for attempt in range(1,4):
+            if setup_ui.read() != config or not supported():
+                status = 'Settings or pairing changed. Macro stopped.'
+                return
+            status = f'Connecting the keyboard · attempt {attempt} of 3'
+            try:
+                with keyboard(config['console']) as channel:
+                    for index,(wait,key) in enumerate(expand(steps),1):
+                        status = f'Input {index} · {key}'
+                        time.sleep(wait)
+                        attempted = True
+                        send(channel,key)
+                status = 'Inputs sent. Check the console screen.'
+                return
+            except OSError:
+                if attempted or attempt == 3:
+                    raise
+                status = 'Keyboard unavailable. Retrying in 3 seconds…'
+                time.sleep(3)
     except (ValueError, OSError):
-        status = 'Keyboard connection failed. Check the pairing before trying again.'
+        status = ('Input interrupted. Check the TV. No keys were repeated.' if attempted else
+                  'Keyboard unavailable. No keys sent. Check pairing and Bluetooth range.')
     finally:
         lock.release()
 
 
 def wake(data):
+    global status
     if active() or not lock.acquire(blocking=False):
         return {'message':'A boot sequence is already running.'}
     started = False
@@ -119,7 +144,9 @@ def wake(data):
         external = EXTERNAL.exists()
         result = setup_ui.wake(data)
         if external and steps and not result['message'].startswith(('Wake stopped.', 'Your PS5 is already on')):
-            result['message'] += ' Waiting for the console before running your macro.'
+            status = 'Waiting for the console before running your macro.'
+            result['message'] += ' ' + status
+            result['running'] = True
         if external or not steps or result['message'] != 'Wake request accepted.':
             return result
         if not supported():

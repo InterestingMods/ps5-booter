@@ -133,7 +133,7 @@ q('#wake').onclick=async()=>{
     const result=await api('wake',saved)
     out.textContent=result.message
     if (result.running) {
-      for (let i=0;i<230;i++) {
+      for (let i=0;i<270;i++) {
         await new Promise(done=>setTimeout(done,2000))
         const macro=await api('macro')
         out.textContent=macro.status || result.message
