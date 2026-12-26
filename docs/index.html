@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS5 Booter — One tap from fully off</title>
+<title>PS5 Booter — Cold boot your PS5 and auto-launch an app</title>
 <meta name="description" content="Use a Raspberry Pi to turn on your PS5 from fully off. Self-hosted Bluetooth wake, editable button sequences and a Home Assistant dashboard button.">
-<meta property="og:title" content="PS5 Booter · One tap from fully off">
+<meta property="og:title" content="PS5 Booter · Cold boot your PS5 and auto-launch an app">
 <meta property="og:description" content="Turn on your PS5 from your phone or Home Assistant with a Raspberry Pi and Bluetooth.">
 <meta property="og:image" content="https://interestingmods.github.io/ps5-booter/header.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,8 +20,8 @@
 <div class="wrap split">
 <div class="copy">
 <span class="tag"><i></i>Self-hosted · Bluetooth</span>
-<h1>Your PS5.<br><em>One tap away.</em></h1>
-<p>Turn on your PS5 from your phone, even after a full shutdown. A Raspberry Pi near your console handles the Bluetooth connection.</p>
+<h1>Cold boot your PS5.<br><em>Auto-launch an app.</em></h1>
+<p>A Raspberry Pi near your PS5 can turn it on, select your user and open an app. Away from home? Use Home Assistant remote access or your home VPN.</p>
 <div class="links"><a class="btn primary" href="#setup">Get started <b>↓</b></a><a class="btn" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#18ace0" d="M0 10 10 0l10 10v9H0Z"/><path d="M10 19V7m-4 4 4 4 4-4" fill="none" stroke="white" stroke-width="1.5"/><g fill="white"><circle cx="6" cy="11" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14" cy="11" r="1.6"/></g></svg>Add to Home Assistant</a></div>
 <small>Free to self-host. No PSN login or Remote Play required.</small>
 </div>
@@ -46,7 +46,7 @@
 </section>
 <section id="macro"><div class="wrap split block">
 <div><span class="tag">02 / Macros</span><h2>Skip the clicks.</h2>
-<p>Once the console starts, a paired Linux server can press keys for you. Start with sign-in or edit the Media preset to match your app layout.</p>
+<p>Once the console starts, a paired Linux server can press keys for you. Set the boot delay, then start with sign-in or edit the Media preset to match your app layout.</p>
 <p>Try changing the number of Right presses here. This preview only changes the diagram.</p>
 <a class="textLink" href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#choose-a-macro">See the full sequence ↗</a></div>
 <div class="preview">
@@ -64,7 +64,7 @@
 <details><summary>How do I add the dashboard button?</summary><p>Install Bridge and connect it to your Pi. Start the Mosquitto broker app and set up the MQTT integration. Look under Settings → Devices &amp; services → MQTT for PS5 Booter. Add the Turn on button and Console status to your dashboard. The device can’t turn the console off.</p></details>
 <details><summary>Do I have to enter a pairing code?</summary><p>Only if a code appears on the TV during keyboard pairing. Enter it on your own server’s setup page. The Booter password is separate. Keep both private.</p></details>
 <details><summary>Will it find my app if the icons move?</summary><p>Booter sends a saved sequence of keys. It can’t see your screen. Try Options → Keep in Home where available, check the app’s position, then adjust your macro.</p></details>
-<details><summary>Can I use it away from home?</summary><p>Keep Booter on a trusted network. Its web panel uses HTTP. Don’t forward port 8765 to the internet. This website is a guide and demo. It never connects to your console.</p></details>
+<details><summary>Can I use it away from home?</summary><p>Use an existing Home Assistant remote connection or a VPN to reach your home network. Its web panel uses HTTP. Don’t forward port 8765 to the internet. This website is a guide and demo. It never connects to your console.</p></details>
 <a class="textLink" href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting">Troubleshooting guide ↗</a>
 </section>
 </main>

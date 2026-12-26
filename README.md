@@ -1,10 +1,10 @@
-[![PS5 Booter — One tap from fully off](docs/header.png)](https://interestingmods.github.io/ps5-booter/)
+[![PS5 Booter — Cold boot your PS5 and auto-launch an app](docs/header.png)](https://interestingmods.github.io/ps5-booter/)
 
 # PS5 Booter
 
 I wanted to turn on my PS5 from Home Assistant even when I’d shut it all the way down. A Raspberry Pi near the TV and a bit of Bluetooth did the trick.
 
-Run Booter on your own Linux server. Open it on your phone and hit **Turn on PS5**. If you want, have it pick your user and open an app too.
+Run Booter on your own Linux server. Open it on your phone and hit **Turn on PS5**. Have it pick your user and open an app automatically. Away from home? Use Home Assistant remote access or your home VPN.
 
 **[Start the walkthrough →](https://interestingmods.github.io/ps5-booter/#setup)** · [Detailed setup](SETUP.md) · [Troubleshooting](SETUP.md#troubleshooting)
 
@@ -54,7 +54,7 @@ With Bridge, the Mosquitto broker app and MQTT integration can give you a **PS5 
 
 ## Macros
 
-Open **Macro** and start with **Sign in**. The **Media · App Library** preset is the 19-button route I use. You can change each key, wait and repeat count. Check where your app sits first. Booter can’t see the TV.
+Open **Macro**, set your boot delay (20 seconds by default) and start with **Sign in**. The **Media · App Library** preset is the 19-button route I use. You can change each key, wait and repeat count. Check where your app sits first. Booter can’t see the TV.
 
 [Try the interactive preview](https://interestingmods.github.io/ps5-booter/#macro) · [Edit the steps](SETUP.md#choose-a-macro)
 

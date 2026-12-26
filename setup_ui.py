@@ -19,13 +19,17 @@ def read():
     return {'ip':'','delay':20}
 
 
+def validate_delay(delay):
+    if type(delay) is not int or not 1 <= delay <= 180:
+        raise ValueError('Use a boot delay of 1 to 180 seconds.')
+    return delay
+
+
 def validate(data):
     ip = ipaddress.IPv4Address(str(data['ip']).strip())
     if not any(ip in ipaddress.ip_network(net) for net in ('192.168.0.0/16','10.0.0.0/8','172.16.0.0/12')):
         raise ValueError('Enter the local IPv4 address shown in PS5 network settings.')
-    if type(data['delay']) is not int or not 1 <= data['delay'] <= 180:
-        raise ValueError('Use a boot delay of 1 to 180 seconds.')
-    result = {'ip':str(ip),'delay':data['delay']}
+    result = {'ip':str(ip),'delay':validate_delay(data['delay'])}
     for key in ('console','controller'):
         address = data.get(key,'').strip().replace('-',':').upper()
         if address:
@@ -36,7 +40,14 @@ def validate(data):
 
 
 def save(data):
-    config = validate(data)
+    return _store(validate(data))
+
+
+def save_delay(delay):
+    return _store(dict(read(), delay=validate_delay(delay)))
+
+
+def _store(config):
     DATA.mkdir(exist_ok=True, parents=True)
     tmp = CONFIG.with_suffix('.tmp')
     tmp.write_text(json.dumps(config))

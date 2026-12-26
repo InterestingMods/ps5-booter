@@ -56,6 +56,10 @@ function showStep(index) {
 
 function displaySaved(data) {
   saved=data
+  if (draft) {
+    q('#macroDelay').value=saved.delay
+    summary()
+  }
   q('#savedIp').textContent=data.ip+' · '+data.delay+' second boot delay'
   q('#ready').hidden=false
   q('#wizard').hidden=true
@@ -299,6 +303,8 @@ q('#macroTab').onclick=async()=>{
   try {
     const data=await api('macro')
     q("#macroPanel .panel").querySelectorAll("button").forEach(b=>b.disabled=false)
+    q('#macroDelay').value=saved.delay
+    q('#macroDelay').disabled=false
     original=data.steps
     preset=data.preset
     q('#macroHint').textContent=data.supported?
@@ -309,19 +315,27 @@ q('#macroTab').onclick=async()=>{
     q('#macroHint').textContent='Update your Bluetooth server to use macros.'
   }
 }
+q('#macroDelay').oninput=summary
+q('#defaultDelay').onclick=()=>{
+  q('#macroDelay').value=20
+  summary()
+}
 function summary() {
+  const delay=q('#macroDelay').valueAsNumber
+  const delayOK=Number.isInteger(delay) && delay>=1 && delay<=180
   const total=draft.reduce((sum,s)=>sum+s.count,0)
   const waits=draft.reduce((sum,s)=>sum+s.wait,0)
   const valid=total<=80 && waits<=180 && draft.every(s=>Number.isInteger(s.count) && s.count>=1 && s.count<=20 && Number.isInteger(s.wait) && s.wait>=0 && s.wait<=60)
-  q('#summary').textContent=!valid?'Use 1–20 presses and 0–60 seconds per step. Limit the full macro to 80 presses and 180 seconds of waits.':
-    total?total+' presses · '+waits+'s of waits after the '+(saved.delay||20)+'s boot delay':'Power only · No keys will be sent.'
+  q('#summary').textContent=!delayOK?'Enter a whole number from 1 to 180 seconds.':!valid?'Use 1–20 presses and 0–60 seconds per step. Limit the full macro to 80 presses and 180 seconds of waits.':
+    total?total+' presses · '+waits+'s of waits after the '+delay+'s boot delay':'Power only · No keys will be sent.'
   const same=steps=>JSON.stringify(draft)===JSON.stringify(steps)
   for (const [id,steps] of [['none',[]],['login',preset.slice(0,2)],['media',preset]])
     q('#'+id).setAttribute('aria-pressed',String(same(steps)))
-  q('#saveMacro').disabled=!valid||same(original)
-  q('#resetMacro').disabled=same(original)
+  const unchanged=same(original) && delay===saved.delay
+  q('#saveMacro').disabled=!delayOK||!valid||unchanged
+  q('#resetMacro').disabled=unchanged
   q('#addStep').disabled=draft.length>=32
-  q('#macroFeedback').textContent=same(original)?'Saved on your server.':'Unsaved changes'
+  q('#macroFeedback').textContent=unchanged?'Saved on your server.':'Unsaved changes'
 }
 function loadSteps(steps) {
   draft=steps.map(({key,wait,count})=>({key,wait,count}))
@@ -359,7 +373,10 @@ function loadSteps(steps) {
 q('#media').onclick=()=>loadSteps(preset)
 q('#login').onclick=()=>loadSteps(preset.slice(0,2))
 q('#none').onclick=()=>loadSteps([])
-q('#resetMacro').onclick=()=>loadSteps(original)
+q('#resetMacro').onclick=()=>{
+  q('#macroDelay').value=saved.delay
+  loadSteps(original)
+}
 q('#addStep').onclick=()=>{
   loadSteps([...draft,{key:'enter',wait:1,count:1}])
   q('#sequence li:last-child select').focus()
@@ -368,7 +385,15 @@ q('#saveMacro').onclick=async()=>{
   const steps=draft.map(step=>({...step}))
   q('#saveMacro').disabled=true
   try {
-    await api('macro',steps)
+    const delay=q('#macroDelay').valueAsNumber
+    if (delay!==saved.delay) {
+      const config=await api('macro',{steps,delay})
+      saved=config
+      q('#delay').value=config.delay
+      if (!q('#ready').hidden) q('#savedIp').textContent=config.ip+' · '+config.delay+' second boot delay'
+    } else {
+      await api('macro',steps)
+    }
     original=steps
     summary()
   } catch(err) {

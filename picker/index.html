@@ -41,6 +41,10 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 #macroFeedback{margin:12px 0;color:#2543ad}
 #deviceInfo{margin:18px 0;line-height:1.5}
 @media(max-width:640px){main{padding:32px 14px}#sequence li{grid-template-columns:20px 1fr 62px 62px;gap:6px}.stepButtons{grid-column:2/-1;justify-content:flex-end}.brand{font-size:16px}nav button{padding:8px}.panel{padding:16px}}
+#bootTiming{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
+#bootTiming input{width:82px;margin:0 0 0 8px;padding:10px}
+#bootTiming button{color:#2946ca;padding:8px 10px;font-size:13px}
+#timingHelp{font-size:14px;margin:0}
 </style>
 <header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="macroTab">Macro</button></div></nav></header>
 <main><section id="setupPanel">
@@ -117,6 +121,11 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <button id="none">Power only</button><button id="login">Sign in</button>
 <button id="media">Media · App Library</button>
 </div>
+<div id="bootTiming">
+<label>Boot delay (seconds)<input id="macroDelay" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-describedby="timingHelp" disabled></label>
+<button id="defaultDelay">Reset to 20s</button>
+</div>
+<p id="timingHelp">Give the PS5 time to reach Welcome. The first step’s wait starts after this delay.</p>
 <div id="summary"></div>
 <ol id="sequence"></ol>
 <div class="tools"><button id="addStep">+ Add step</button><button id="resetMacro">Undo changes</button></div>

@@ -105,6 +105,11 @@ class Picker(BaseHTTPRequestHandler):
             if self.path in ('/setup','/check'):
                 fn = setup_ui.save if self.path == '/setup' else setup_ui.check
                 return self.reply(json.dumps(fn(data)).encode())
+            if isinstance(data, dict):
+                steps = macros.validate(data['steps'])
+                config = setup_ui.save_delay(data['delay'])
+                macros.save(steps)
+                return self.reply(json.dumps(config).encode())
             macros.save(data)
         except (ValueError,KeyError,TypeError,AttributeError):
             return self.send_error(400)

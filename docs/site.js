@@ -13,7 +13,7 @@ const guides = {
        'sudo apt update\nsudo apt install -y git python3 python3-dbus python3-gi bluez iputils-ping\n'+clone+'\n./install-web --lan --keyboard'],
       ['Open the link printed in the terminal','Use a browser on your home network. Sign in as <b>booter</b>. For the password, copy just the value after <code>BOOTER_PASSWORD=</code> from the file below. Keep it private.',
        'cat ~/.config/ps5-booter/web.env'],
-      ['Find the console and controller','On the PS5, open <b>Settings → Network → Connection Status → View Connection Status</b>. Enter the IPv4 address in Booter. Leave the delay at 20 seconds. Plug your DualSense into the Pi with a data cable, choose <b>Find USB controller</b>, then unplug it.'],
+      ['Find the console and controller','On the PS5, open <b>Settings → Network → Connection Status → View Connection Status</b>. Enter the IPv4 address in Booter. Start with 20 seconds. You can change the boot delay later under Macro. Plug your DualSense into the Pi with a data cable, choose <b>Find USB controller</b>, then unplug it.'],
       ['Pair the keyboard once','On your PS5, open <b>Settings → Accessories → General → Bluetooth Accessories</b>. In Booter choose <b>Start pairing</b>. Pick the keyboard on the TV. Enter a six-digit code in Booter only if the TV shows one. Save your settings.'],
       ['Try your first cold boot','Turn the console completely off. Wait for the light to go dark and leave the controller off. In Booter, tap <b>Turn on PS5</b> once. After the first test, open <b>Macro</b> if you want to add button presses.']
     ]

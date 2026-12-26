@@ -83,6 +83,8 @@ Leave **Power only** selected for your first boot. After you pair your Linux ser
 - **Media · App Library** adds the route I use on my PS5. It presses Right five times on Media, opens App Library, goes Down once, then Right five more times and confirms twice.
 - **Add step** adds one key. Set the wait before the first press and how many times to press it. Use the arrows to change the order.
 
+Set **Boot delay** to the time your PS5 needs to reach Welcome. Start with 20 seconds. You can choose 1–180 seconds. The first step’s wait is added after that delay. Setup and Macro share this setting.
+
 Select **Save macro**. Changes apply the next time Booter starts the console. Check the highlighted user and app order first. Booter can’t see your screen. Try **Options → Keep in Home** on your app if available, then check the position after a restart.
 
 The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.

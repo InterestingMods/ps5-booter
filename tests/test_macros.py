@@ -74,3 +74,20 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(send.call_count,2)
         self.assertIn('interrupted',macros.status)
         self.assertFalse(macros.lock.locked())
+
+
+class BootDelayTest(unittest.TestCase):
+    def test_delay_changes_keep_console_settings(self):
+        import setup_ui
+        with tempfile.TemporaryDirectory() as root, patch('setup_ui.DATA', Path(root)), \
+                patch('setup_ui.CONFIG', Path(root)/'setup.json'):
+            self.assertEqual(setup_ui.read()['delay'],20)
+            settings = setup_ui.save(dict(ip='192.168.1.7',delay=20,
+                console='02:00:00:00:00:01',controller='02:00:00:00:00:02'))
+            for seconds in (1,180,28,20):
+                setup_ui.save_delay(seconds)
+                self.assertEqual(setup_ui.read(),dict(settings, delay=seconds))
+            for invalid in (0,181,True,2.5,'20',None):
+                with self.assertRaises(ValueError):
+                    setup_ui.save_delay(invalid)
+                self.assertEqual(setup_ui.read(),settings)
