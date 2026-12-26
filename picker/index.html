@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PS5 Booter · App picker</title>
+<title>PS5 Booter · Setup</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#151c32;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 header{border-bottom:1px solid #e0e5ee;background:white}nav,main{max-width:1050px;margin:auto;padding:0 28px}
@@ -22,19 +22,80 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 [hidden]{display:none!important}nav .tabs{display:flex;gap:4px}nav button{font-size:14px;background:transparent;border:0;padding:10px 14px}nav button.active{color:#2641c9;background:#e8edfb}
 #setupPanel{max-width:760px;margin:auto}.panel{background:white;border:1px solid #dee4ee;border-radius:20px;padding:26px;margin:18px 0}.panel h2{font-size:21px;margin:0 0 9px;letter-spacing:-.5px}.panel p{font-size:15px;margin:0 0 20px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.primary{background:#3455ee;color:white}.primary:hover{background:#253fc7;color:white}button:disabled{opacity:.5;cursor:progress}#details{overflow-wrap:anywhere;line-height:1.5}#details div{padding:10px 0;border-bottom:1px solid #edf0f6;font-size:14px}#details b{display:block;margin-bottom:4px}#notice{margin-top:12px;color:#2641c9}#setupPanel .actions{flex-wrap:wrap}summary{cursor:pointer;color:#3455ee;font-weight:600}details{margin:20px 0;line-height:1.6}#haLink{display:inline-block;color:#2641c9}main{padding-top:6vh;padding-bottom:50px}
 @media(max-width:560px){nav{padding:0 14px}.brand{font-size:17px;gap:7px}.brand svg{width:28px}nav button{padding:9px}.grid{display:block}.panel{padding:18px}.actions button{font-size:14px;padding:10px}}
+#steps{display:flex;gap:8px;margin:24px 0 18px}#steps button{flex:1;background:none;padding:10px 5px;color:#637089;border:0}
+#steps b{display:inline-grid;place-items:center;border-radius:50%;height:26px;width:26px;margin-right:8px;font-size:14px;background:#e3e8f4}
+#steps [aria-current=step]{background:#e4ebff;color:#2743c0}#steps [aria-current=step] b{background:#3455ee;color:white}
+#configuration{padding:32px}#configuration .actions{margin-top:24px;padding-top:18px;border-top:1px solid #e5e8f0}
+#configuration h2{font-size:24px;letter-spacing:-.65px}#configuration ol{padding-left:22px;line-height:1.5}#configuration li{margin:10px 0}
+#configuration input{margin-bottom:10px}#challenge{padding:20px;margin:18px 0;border-radius:12px;background:#f0f4ff}
+#pin{font-size:24px;letter-spacing:.35em;font-variant-numeric:tabular-nums}#challenge button{margin-top:5px}
+#devices,#pairStatus,#known,#details{color:#345092;overflow-wrap:anywhere;margin:14px 0;line-height:1.55;font-size:15px}
+#known button,#devices button{margin:5px 5px 5px 0;font-size:14px}
+#ready{border:1px solid #dde4f1;border-radius:22px;padding:44px 34px;background:white}
+.eyebrow{font-size:12px;color:#3455ee;letter-spacing:.11em;font-weight:700}#ready h1{margin-top:15px}
+#powerResult{margin:18px 0 0}#setupPanel details p{margin:16px 0}#setupPanel summary{font-size:15px}
+@media(max-width:560px){#steps{gap:3px}#steps button{font-size:13px}#steps b{display:grid;margin:0 auto 6px}#configuration,#ready{padding:20px}#ready button{display:block;margin-top:10px;width:100%}}
 </style>
 <header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="libraryTab">Apps</button></div></nav></header>
 <main><section id="setupPanel">
-<h1>Connect your PS5</h1><p>Test the connection while your console is on. Save both Bluetooth addresses to enable power-on.</p>
-<form class="panel" id="configuration">
-<h2>1. Find your console</h2><p>On the PS5, open Settings → Network → Connection Status → View Connection Status.</p>
-<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay (seconds)<input id="delay" required type="number" value="20" min="1" max="180"></label></div>
-<h2>2. Add your Bluetooth addresses</h2>
-<p>Use the Bluetooth addresses of your PS5 and a DualSense already paired with it. The Wi-Fi and Ethernet addresses won’t work. Leave these blank to run a network check first.</p>
-<div class="grid" style="grid-template-columns:1fr 1fr"><label>PS5 Bluetooth address<input id="consoleMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off"></label><label>DualSense Bluetooth address<input id="padMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off"></label></div>
-<div id="details" aria-live="polite"></div><div id="notice" role="status"></div>
-<div class="actions"><button type="button" id="wake" hidden>Turn on PS5</button><button id="check" type="button">Test connection</button><button class="primary">Save settings</button></div>
+<div id="ready" hidden>
+  <span class="eyebrow">SAVED CONSOLE</span>
+  <h1>PlayStation 5</h1>
+  <p id="savedIp"></p>
+  <button class="primary" id="wake" type="button">Turn on PS5</button>
+  <button id="editSetup" type="button">Edit setup</button>
+  <p id="powerResult" role="status"></p>
+</div>
+<div id="wizard">
+<h1>Set up PS5 Booter</h1>
+<p>Keep your PS5 on and your DualSense nearby.</p>
+<div id="steps" aria-label="Setup steps">
+<button type="button"><b>1</b> Console</button>
+<button type="button"><b>2</b> Controller</button>
+<button type="button"><b>3</b> Keyboard</button>
+</div>
+<form class="panel" id="configuration" novalidate>
+<section class="step">
+<h2>Find your console</h2>
+<p>On your PS5, go to <strong>Settings → Network → Connection Status → View Connection Status</strong>. Enter the IPv4 address shown there.</p>
+<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay in seconds<input id="delay" required type="number" value="20" min="1" max="180"></label></div>
+<button id="check" type="button">Test connection</button>
+<div id="details" aria-live="polite"></div>
+</section>
+<section class="step" hidden>
+<h2>Connect a DualSense</h2>
+<p>Use a controller already paired with your PS5. Plug it into your Bluetooth server with a USB data cable. If you opened this page in Home Assistant, you can also try its USB port.</p>
+<button id="scan" type="button">Find USB controller</button>
+<div id="devices" role="status"></div>
+<p>Once its address appears, unplug the controller. Its PS5 pairing stays intact.</p>
+<label>DualSense Bluetooth address<input id="padMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<small>You can also enter the address manually.</small>
+</section>
+<section class="step" hidden>
+<h2>Pair the server as a keyboard</h2>
+<p id="bond" role="status"></p>
+<div id="pairGuide">
+<ol>
+<li>On PS5, open <strong>Settings → Accessories → General → Bluetooth Accessories</strong>.</li>
+<li>Choose <strong>Start pairing</strong> here, then select <strong id="alias">PS5 Booter Keyboard</strong> on the TV.</li>
+<li>If the TV shows six digits, enter them here. The code is temporary. A saved pairing normally reconnects without it.</li>
+</ol>
+</div>
+<button id="startPair" type="button">Start pairing</button>
+<button id="stopPair" type="button" hidden>Cancel pairing</button>
+<div id="pairStatus" role="status"></div>
+<div id="challenge" hidden>
+<label>Six-digit code on the TV<input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" pattern="[0-9]{6}" placeholder="000000" spellcheck="false"></label>
+<button id="sendPin" type="button" class="primary">Confirm code</button>
+</div>
+<div id="known"></div>
+<label>PS5 Bluetooth address<input id="consoleMac" placeholder="Filled in after pairing" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<small>For power alone, skip pairing if you already know this address. Wi-Fi and Ethernet addresses won’t work.</small>
+</section>
+<div id="notice" role="status"></div>
+<div class="actions"><button type="button" id="back" hidden>Back</button><button id="next" type="submit" class="primary">Continue</button></div>
 </form>
+</div>
 <details><summary>Use Home Assistant</summary><p>Install the PS5 Booter app, then enter the server’s local IP and Booter password in Configuration. Start the app and open its web UI. Both views share your settings.</p><a id="haLink" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter" target="_blank" rel="noopener">Add to Home Assistant ↗</a></details>
 </section><section id="library" hidden><h1>Choose an app</h1><p>Select a default app or add your own. Changes save on your Booter host.</p>
 <div id="cards"></div>
@@ -54,43 +115,9 @@ function showSetup(enabled){
  $('#setupPanel').hidden=!enabled;$('#library').hidden=enabled
  $('#setupTab').classList.toggle('active',enabled);$('#libraryTab').classList.toggle('active',!enabled)
 }
+showSetup(true)
 $('#setupTab').onclick=()=>showSetup(true)
 $('#libraryTab').onclick=()=>showSetup(false)
-async function configure(route){
- const form=$('#configuration')
- if(!form.reportValidity())return
- const data={ip:$('#ip').value.trim(),delay:Number($('#delay').value),console:$('#consoleMac').value,controller:$('#padMac').value}
- const notice=$('#notice'), results=$('#details')
- form.querySelectorAll('button').forEach(b=>b.disabled=true)
- notice.textContent=route==='wake'?'Sending wake request…':route==='check'?'Checking the console and Bluetooth…':'Saving…'
- try{
-  const response=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-  if(!response.ok)throw Error('Check your console IP, Bluetooth addresses and boot delay.')
-  const info=await response.json()
-  if(route==='wake'){
-   notice.textContent=info.message
-   if(info.message==='Wake request accepted.'){
-    await new Promise(done=>setTimeout(done,data.delay*1000))
-    notice.textContent='Boot timer finished. Check the TV.'
-   }
-   return
-  }
-  if(route==='setup'){$('#wake').hidden=!(info.console&&info.controller);notice.textContent='Settings saved.';return}
-  results.replaceChildren()
-  for(const [title,value] of [['Console',info.power],['Bluetooth',info.adapter],['Input service',info.keyboard],['Paired devices',info.paired.join(', ')||'None detected']]){
-   const line=document.createElement('div'), key=document.createElement('b')
-   key.textContent=title;line.append(key,value);results.append(line)
-  }
-  notice.textContent=info.power==='off or unreachable'?'No network reply. Check the address or use the boot delay.':'Check complete.'
- }catch(err){notice.textContent=err.message}
- finally{form.querySelectorAll('button').forEach(b=>b.disabled=false)}
-}
-$('#configuration').oninput=()=>{$('#wake').hidden=true;$('#details').replaceChildren();$('#notice').textContent=''}
-$('#configuration').onsubmit=e=>{e.preventDefault();configure('setup')}
-$('#wake').onclick=()=>configure('wake')
-$('#check').onclick=()=>configure('check')
-fetch('setup').then(r=>r.json()).then(data=>{$('#ip').value=data.ip;$('#delay').value=data.delay;$('#consoleMac').value=data.console||'';$('#padMac').value=data.controller||'';$('#wake').hidden=!(data.console&&data.controller);showSetup(true)}).catch(report)
-
 async function store(next){
  const r=await fetch('preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)})
  if(!r.ok)throw Error('Unable to save. Check the name and image size.')
@@ -142,4 +169,4 @@ $('dialog form').onsubmit=async e=>{
  }catch(err){nameInput.setCustomValidity(err.message);nameInput.reportValidity()}
 }
 fetch('preferences').then(r=>r.json()).then(data=>{state=data;render()}).catch(report)
-</script></html>
+</script><script src="setup.js"></script></html>

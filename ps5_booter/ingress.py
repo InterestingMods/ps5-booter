@@ -5,9 +5,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
 from pathlib import Path
+if __package__:
+    from .usb import controllers
+else:
+    from usb import controllers
 
-ROUTES = {'GET': {'/', '/assets/y2jb.png','/assets/ps5bd-jb.png','/assets/webkit.svg',
-                  '/setup','/preferences'}, 'POST': {'/setup','/preferences','/check','/wake'}}
+ROUTES = {'GET': {'/', '/setup.js', '/assets/y2jb.png','/assets/ps5bd-jb.png','/assets/webkit.svg',
+                  '/setup','/preferences','/keyboard','/controllers'}, 'POST': {'/setup','/preferences','/keyboard','/controllers','/check','/wake','/pair'}}
 
 
 class Ingress(BaseHTTPRequestHandler):
@@ -24,7 +28,7 @@ class Ingress(BaseHTTPRequestHandler):
             if len(options['password']) < 16:
                 raise ValueError
             size = int(self.headers.get('Content-Length',0))
-            if not 0 <= size <= 10000000:
+            if not 0 <= size <= (512 if self.path == '/pair' else 10000000):
                 return self.send_error(413)
         except (ValueError,KeyError):
             return self.send_error(400,'Set the Pi LAN address and Booter password in Configuration.')
@@ -40,6 +44,11 @@ class Ingress(BaseHTTPRequestHandler):
             if response.status == 401:
                 return self.send_error(502,'Check the Booter password in Configuration.')
             data = response.read()
+            if self.path == '/controllers' and response.status == 200:
+                devices = json.loads(data)['devices']
+                seen = {d['address'] for d in devices}
+                devices.extend(d for d in controllers(source='Home Assistant') if d['address'] not in seen)
+                data = json.dumps({'devices':devices}).encode()
             self.send_response(response.status)
             for key in ('Content-Type','Cache-Control','Content-Security-Policy'):
                 if response.getheader(key):

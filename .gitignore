@@ -15,3 +15,8 @@
 __pycache__/
 .DS_Store
 *.pyc
+!/pairing.py
+!/keyboard_setup.py
+!/install-keyboard
+!/SETUP.md
+!/docs/

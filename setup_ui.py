@@ -78,3 +78,19 @@ def wake(data):
         sock.sendall(json.dumps(config).encode()+b'\n')
         with sock.makefile('rb') as stream:
             return json.loads(stream.readline(1024))
+
+
+def keyboard_status(available):
+    config = read()
+    address = config.get('console')
+    adapter = output('bluetoothctl','show')
+    name = next((line.split('Alias:',1)[1].strip() for line in adapter.splitlines()
+                 if line.strip().startswith('Alias:')), '')
+    devices = output('bluetoothctl','devices','Paired')
+    consoles = []
+    for line in devices.splitlines():
+        fields = line.split(' ',2)
+        if len(fields) == 3 and fields[0]=='Device' and fields[2].lower().startswith(('playstation 5','ps5')):
+            consoles.append(fields[1])
+    return dict(available=available, name=name, powered='Powered: yes' in adapter,
+                paired=bool(address and f'Device {address} ' in devices), consoles=consoles)

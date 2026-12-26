@@ -1,0 +1,88 @@
+# Set up PS5 Booter
+
+You only need to do this once per console and controller. Keep the PS5 on during setup. You’ll need a way to navigate its settings after unplugging the controller.
+
+## Choose where to run it
+
+The Bluetooth server is the Linux machine near the PS5. The web page can be on your phone, laptop or Home Assistant dashboard.
+
+Follow the [installation steps](README.md#setup) on a dedicated Raspberry Pi or Linux host. The installer uses systemd and expects Debian’s BlueZ layout. Keep the project directory in place after installation. The server uses the first Bluetooth adapter, `hci0`. A spare dongle alone won’t isolate other devices from the system-wide BlueZ settings.
+
+### Power only
+
+Already have both Bluetooth addresses? Run `./install-web --lan` without the keyboard option. Enter the addresses in steps 2 and 3. You can skip the USB cable, keyboard pairing and six-digit code. The power driver still needs a compatible adapter and briefly changes its Bluetooth address during wake. Don’t share that adapter with active connections.
+
+### Local access
+
+For access from the server itself, omit `--lan` and open `http://127.0.0.1:8765`. For remote access without exposing the web service, use an SSH tunnel. Replace the user and host below with yours.
+
+```sh
+ssh -N -L 8765:127.0.0.1:8765 user@your-pi
+```
+
+Open the same localhost address on your computer. The LAN option uses plain HTTP, including the web password and temporary pairing code. Keep port 8765 off the internet.
+
+### Home Assistant
+
+1. Enable `--lan` on the Bluetooth server and open the [repository link](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter).
+2. Confirm **Add**, then install **PS5 Booter** from the app store.
+3. In **Configuration**, enter the Bluetooth server’s IPv4 address without a port. Use the password from `icons/web.env`. This is different from the code on your TV.
+4. Save, start the app and select **Open web UI**. Changes are stored on the Bluetooth server. You don’t have to set up the console twice.
+
+## 1. Console
+
+Go to **Settings → Network → Connection Status → View Connection Status** on the PS5. Enter its IPv4 address and select **Test connection**.
+
+Leave the boot delay at 20 seconds for your first test. The network check uses discovery followed by ping. An awake PS5 can ignore both. If you’ve checked the IP, you can continue even if there’s no network reply.
+
+## 2. Controller
+
+Use a DualSense that already turns on this PS5. Connect it to the Bluetooth server with a USB **data** cable. In Home Assistant you can also try the Home Assistant host’s USB port.
+
+Select **Find USB controller**. If several are attached, choose yours. Check that the Bluetooth address appears, then unplug the controller. Booter reads the address reported by Linux. It doesn’t write a new Bluetooth pairing to your controller.
+
+If you type the address yourself, use six pairs of hexadecimal digits separated by colons. The controller and console have different addresses.
+
+## 3. Keyboard
+
+The server can identify the console when the PS5 pairs with it as a Bluetooth keyboard. Leave the PS5 Bluetooth address empty to learn it. If you have a saved pairing, choose it and skip the code.
+
+1. Open **Settings → Accessories → General → Bluetooth Accessories** on the PS5.
+2. Select **Start pairing** in the web UI. The window lasts about 110 seconds.
+3. Select the keyboard name shown in the web UI under **Accessories Found** on the TV. On a new install it’s **PS5 Booter Keyboard**.
+4. If prompted, type the six digits from the TV into the web page within 25 seconds. Keep leading zeros. Select **Confirm code**. Don’t send the code to anyone.
+5. Check that the PS5 Bluetooth address filled in. Choose **Save settings**.
+
+The keyboard code is temporary. Booter doesn’t save it. Linux keeps the pairing so you normally won’t have to enter a new code. A keyboard may show as disconnected after setup. That’s expected.
+
+![Example pairing screen with a sample code](docs/pairing.png)
+
+## First power-on
+
+Shut down the PS5 completely. Wait until the light goes dark and leave the DualSense off. Select **Turn on PS5** once. The timer estimates when the screen should be ready. Check the TV before retrying.
+
+## Troubleshooting
+
+| What you see | What to try |
+| --- | --- |
+| No USB controller | Use a data cable, plug directly into the Bluetooth server and scan again. Linux needs the PlayStation HID driver. A container or VM may hide input devices. Manual entry also works. |
+| Keyboard setup is off | Use the keyboard installer only on a dedicated host, or provide the console Bluetooth address manually. |
+| No keyboard on the TV | Check that Bluetooth is on and no other pairing window is open. Reopen Bluetooth Accessories and start pairing again. |
+| Code expired | Cancel and restart pairing. Use the new code from the TV. Don’t remove the DualSense pairing. |
+| Already paired with another console | Choose **Edit setup**, clear the PS5 Bluetooth address and use **Show pairing steps** for the new console. |
+| Wake failed | Check the controller is off, the adapter is free and both addresses are Bluetooth addresses. Check `journalctl -u ps5-booter-web` on the server. |
+| Home Assistant can’t connect | Check the server runs with `--lan`, the two hosts can reach each other on port 8765 and the password matches. |
+
+## Update or undo keyboard mode
+
+To update, run `git pull --ff-only` from the project directory and rerun the installer with the same options. Saved settings live in `icons/`. Keep that directory private.
+
+To undo the dedicated keyboard configuration installed by this project, close any open pairing window and run the following. Restarting Bluetooth interrupts connected devices. This leaves your Linux pairing records in place.
+
+```sh
+sudo systemctl disable --now ps5-booter-pair.socket
+sudo rm -f /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf
+sudo systemctl daemon-reload
+sudo systemctl restart bluetooth
+sudo bluetoothctl reset-alias
+```

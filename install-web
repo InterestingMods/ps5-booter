@@ -4,11 +4,17 @@ set -euo pipefail
 cd "$(dirname "$0")"
 [[ $EUID != 0 ]] || { echo "Run as your Pi user, without sudo." >&2; exit 1; }
 [[ "$PWD" =~ ^/[A-Za-z0-9_./-]+$ ]] || { echo 'Use a directory without spaces.' >&2; exit 1; }
-case ${1:-} in
-  --lan) bind=0.0.0.0 ;;
-  '') bind=127.0.0.1 ;;
-  *) echo 'Usage: ./install-web [--lan]'; exit 2 ;;
-esac
+bind=127.0.0.1
+for option in "$@"; do
+    case "$option" in
+        --lan) bind=0.0.0.0 ;;
+        --keyboard) keyboard=yes ;;
+        *) echo 'Usage: ./install-web [--lan] [--keyboard]'; exit 2 ;;
+    esac
+done
+if [[ ${keyboard:-no} == yes ]]; then
+    ./install-keyboard --dedicated
+fi
 umask 077
 mkdir -p icons
 if [[ "$bind" == 0.0.0.0 && ! -s icons/web.env ]]; then

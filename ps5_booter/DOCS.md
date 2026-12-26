@@ -1,8 +1,10 @@
-# Connect your server
+# PS5 Booter
 
-1. [Install PS5 Booter](https://github.com/InterestingMods/ps5-booter#setup) on the Bluetooth host with LAN access enabled.
-2. In the app’s Configuration tab, enter the **server’s** local IPv4 address and the password printed by the installer. Leave off the port.
-3. Save, start the app, then choose **Open web UI**.
-4. Enter the PS5 settings there. They’re stored on your Bluetooth server.
+1. [Install the server](https://github.com/InterestingMods/ps5-booter#setup) with LAN access. It handles Bluetooth near the PS5.
+2. In **Configuration**, enter the server’s local IPv4 address and the password from `icons/web.env`. Leave off the port.
+3. Save, start the app and choose **Open web UI**.
+4. Follow **Console → Controller → Keyboard**. If the USB controller is missing, plug it directly into the Bluetooth server. Type any pairing code from the TV in the web UI.
 
-Use a trusted network. The connection from Home Assistant to the server uses HTTP on port 8765. Keep it off the internet.
+[Full setup guide and troubleshooting](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md)
+
+Use a trusted network. The connection to the server uses HTTP on port 8765. Keep it off the internet.

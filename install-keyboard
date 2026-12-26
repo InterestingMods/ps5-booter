@@ -1,0 +1,72 @@
+#!/bin/bash
+# Optional. Run from install-web as the normal service user.
+set -euo pipefail
+cd "$(dirname "$0")"
+[[ $EUID != 0 ]] || { echo 'Run without sudo.' >&2; exit 1; }
+/usr/bin/python3 -c 'import dbus, gi' || { echo 'Install python3-dbus and python3-gi first.' >&2; exit 1; }
+existing=
+if [[ -S /run/pi-gamepad/control ]]; then
+    existing=yes
+    bluetoothctl show | grep -q 'Alias: Pi Navigation Keys' || { echo 'Select keyboard mode first.' >&2; exit 1; }
+else
+    [[ ${1:-} == --dedicated ]] || { echo 'Use ./install-web --keyboard on a dedicated Bluetooth host.' >&2; exit 1; }
+    [[ -x /usr/libexec/bluetooth/bluetoothd ]] || { echo 'Unsupported BlueZ service layout.' >&2; exit 1; }
+    sudo install -D -m644 /dev/stdin /etc/ps5-booter/keyboard.conf <<'EOF'
+[General]
+Name = PS5 Booter Keyboard
+Class = 0x000540
+ControllerMode = bredr
+AlwaysPairable = false
+DiscoverableTimeout = 120
+PairableTimeout = 120
+[Policy]
+AutoEnable = true
+EOF
+    sudo install -D -m644 /dev/stdin /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=/usr/libexec/bluetooth/bluetoothd --configfile=/etc/ps5-booter/keyboard.conf --noplugin=input
+EOF
+    sudo systemctl daemon-reload
+    sudo systemctl restart bluetooth
+    for i in {1..15}; do
+        if bluetoothctl show | grep -q 'Powered: yes'; then break; fi
+        sleep 1
+    done
+    sudo bluetoothctl system-alias 'PS5 Booter Keyboard'
+    sudo bluetoothctl discoverable off
+    sudo bluetoothctl pairable off
+    sudo btmgmt --index 0 connectable off
+fi
+sudo install -D -m644 keyboard_setup.py /usr/local/lib/ps5-booter/keyboard_setup.py
+sudo install -m644 /dev/stdin /etc/systemd/system/ps5-booter-pair.socket <<EOF
+[Unit]
+Description=PS5 Booter local pairing requests
+[Socket]
+ListenStream=/run/ps5-booter-pair.sock
+SocketUser=$(id -un)
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+[Install]
+WantedBy=sockets.target
+EOF
+sudo install -m644 /dev/stdin /etc/systemd/system/ps5-booter-pair@.service <<EOF
+[Unit]
+Description=Temporary PS5 keyboard pairing
+After=bluetooth.service
+[Service]
+Environment=BOOTER_EXISTING_KEYBOARD=$existing
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/ps5-booter/keyboard_setup.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_NET_BIND_SERVICE
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+NoNewPrivileges=yes
+RuntimeMaxSec=150
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now ps5-booter-pair.socket

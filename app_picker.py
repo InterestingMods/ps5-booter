@@ -8,13 +8,17 @@ import base64
 import hmac
 import os
 import setup_ui
+import pairing
+from ps5_booter.usb import controllers
+
+PAIR = pairing.Pairing()
 
 
 ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'picker'
 STATE = setup_ui.DATA / 'preferences'
 DEFAULTS = {'Y2JB':'y2jb.png', 'WebKit':'webkit.svg', 'PS5 BD-JB':'ps5bd-jb.png'}
-FILES = {'/':('index.html','text/html; charset=utf-8')}
+FILES = {'/setup.js':('setup.js','application/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8')}
 for filename in DEFAULTS.values():
     FILES['/assets/'+filename] = ('assets/'+filename, 'image/svg+xml' if filename.endswith('svg') else 'image/png')
 
@@ -39,7 +43,7 @@ def save(data):
             raise ValueError
         if not name.strip() or len(name)>64 or name.casefold() in names or key in ids:
             raise ValueError
-        if image and image not in FILES and not re.fullmatch(r'data:image/png;base64,[A-Za-z0-9+/]+=*',image):
+        if image and image not in {"/assets/"+f for f in DEFAULTS.values()} and not re.fullmatch(r'data:image/png;base64,[A-Za-z0-9+/]+=*',image):
             raise ValueError
         ids.add(key)
         names.add(name.casefold())
@@ -73,14 +77,18 @@ class Picker(BaseHTTPRequestHandler):
         self.send_header('Content-Type', mime)
         self.send_header('Cache-Control','no-store')
         self.send_header('Content-Length', str(len(content)))
-        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'self'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'self'")
         self.end_headers()
         self.wfile.write(content)
 
     def do_GET(self):
         if not self.authorized():
             return
-        if self.path == '/setup':
+        if self.path == '/controllers':
+            self.reply(json.dumps({'devices':controllers()}).encode())
+        elif self.path == '/keyboard':
+            self.reply(json.dumps(setup_ui.keyboard_status(pairing.available())).encode())
+        elif self.path == '/setup':
             self.reply(json.dumps(setup_ui.read()).encode())
         elif self.path == '/preferences':
             self.reply(json.dumps(preferences()).encode())
@@ -93,7 +101,7 @@ class Picker(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if (self.path not in ('/preferences','/setup','/check','/wake')
+        if (self.path not in ('/preferences','/setup','/check','/wake','/pair')
                 or self.headers.get('Origin','') not in ('http://'+self.headers.get('Host',''), 'https://'+self.headers.get('Host',''))
                 or self.headers.get('Content-Type') != 'application/json'):
             return self.send_error(403)
@@ -101,7 +109,19 @@ class Picker(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length',0))
             if not 0 < size <= 10_000_000:
                 return self.send_error(413)
+            if self.path == '/pair' and size > 512:
+                return self.send_error(413)
             data = json.loads(self.rfile.read(size))
+            if self.path == '/pair':
+                try:
+                    result = PAIR.request(data)
+                except ValueError as exc:
+                    result = {'phase':'error', 'message':str(exc)}
+                except OSError:
+                    result = {'phase':'error', 'message':'Pairing ended. Start again.'}
+                return self.reply(json.dumps(result).encode())
+            if PAIR.active() and self.path in ('/wake','/setup'):
+                return self.send_error(409, 'Finish keyboard pairing first.')
             if self.path == '/wake':
                 try:
                     result = setup_ui.wake(data)

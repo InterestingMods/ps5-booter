@@ -1,0 +1,248 @@
+'use strict'
+const q = selector => document.querySelector(selector)
+const tabs = [...document.querySelectorAll('#steps button')]
+const pages = [...document.querySelectorAll('.step')]
+const notice = q('#notice')
+let step = 0, session = '', timer, busy = false, saved = {}, keyboard = {}
+const normalize = value => value.trim().toUpperCase().replaceAll('-',':')
+const addressOK = value => /^([A-F0-9]{2}:){5}[A-F0-9]{2}$/.test(value) &&
+  !['00:00:00:00:00:00','FF:FF:FF:FF:FF:FF'].includes(value)
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  })
+  if (response.status === 409) throw Error('Finish keyboard pairing first.')
+  if (!response.ok) throw Error('Check your settings and the connection to the Bluetooth server.')
+  return response.json()
+}
+
+function fields() {
+  return {ip:q('#ip').value.trim(),delay:Number(q('#delay').value),
+    controller:normalize(q('#padMac').value),console:normalize(q('#consoleMac').value)}
+}
+
+function validate(index) {
+  const data = fields()
+  if (index === 0) {
+    const parts = data.ip.split('.')
+    const [a,b] = parts.map(Number)
+    if (parts.length !== 4 || !parts.every(v=>/^(0|[1-9]\d{0,2})$/.test(v) && Number(v)<256) ||
+        !(a===10 || (a===192 && b===168) || (a===172 && b>=16 && b<=31)))
+      return 'Enter a local IPv4 address, such as 192.168.1.50.'
+    if (!Number.isInteger(data.delay) || data.delay<1 || data.delay>180) return 'Use 1 to 180 seconds.'
+  }
+  if (index === 1 && !addressOK(data.controller)) return 'Find a controller or enter its Bluetooth address.'
+  if (index === 2 && !addressOK(data.console)) return 'Pair the keyboard or enter the PS5 Bluetooth address.'
+  if (index === 2 && data.controller===data.console) return 'The console and controller need different addresses.'
+  return ''
+}
+
+function showStep(index) {
+  if (session) return
+  for (let i=0; i<index; i++) {
+    const issue = validate(i)
+    if (issue) { index=i; notice.textContent=issue; break }
+  }
+  step=index
+  tabs.forEach((tab,i)=>{
+    tab.setAttribute('aria-current', i===step ? 'step' : 'false')
+    pages[i].hidden=i!==step
+  })
+  q('#back').hidden=step===0
+  q('#next').textContent=step===2?'Save settings':'Continue'
+  if (step===2) refreshKeyboard().catch(err=>q('#bond').textContent=err.message)
+}
+
+function displaySaved(data) {
+  saved=data
+  q('#savedIp').textContent=data.ip+' · '+data.delay+' second boot delay'
+  q('#ready').hidden=false
+  q('#wizard').hidden=true
+}
+
+async function init() {
+  saved=await api('setup')
+  q('#ip').value=saved.ip
+  q('#delay').value=saved.delay
+  q('#consoleMac').value=saved.console||''
+  q('#padMac').value=saved.controller||''
+  if (saved.console && saved.controller) displaySaved(saved)
+  else showStep(0)
+}
+
+q('#editSetup').onclick=()=>{
+  q('#ready').hidden=true
+  q('#wizard').hidden=false
+  showStep(0)
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{notice.textContent='';showStep(i)})
+q('#back').onclick=()=>{notice.textContent='';showStep(step-1)}
+q('#configuration').onsubmit=async e=>{
+  e.preventDefault()
+  if (session) return
+  notice.textContent=validate(step)
+  if (notice.textContent) return
+  if (step<2) return showStep(step+1)
+  q('#next').disabled=true
+  try {
+    displaySaved(await api('setup',fields()))
+    q('#powerResult').textContent='Settings saved.'
+  } catch(err) { notice.textContent=err.message }
+  finally { q('#next').disabled=false }
+}
+q('#check').onclick=async()=>{
+  notice.textContent=validate(0)
+  if (notice.textContent) return
+  q('#check').disabled=true
+  q('#details').textContent='Checking Bluetooth and network…'
+  try {
+    const {ip,delay}=fields()
+    const info=await api('check',{ip,delay})
+    const power=info.power==='off or unreachable'?'No network reply. Check the IP. You can continue with the boot timer.':'Console '+info.power
+    q('#details').textContent=power+' · '+info.adapter
+  } catch(err) { q('#details').textContent=err.message }
+  finally { q('#check').disabled=false }
+}
+q('#wake').onclick=async()=>{
+  q('#wake').disabled=q('#editSetup').disabled=true
+  const out=q('#powerResult')
+  out.textContent='Sending wake request…'
+  try {
+    const result=await api('wake',saved)
+    out.textContent=result.message
+    if (result.message==='Wake request accepted.') {
+      for (let i=saved.delay;i>0;i--) {
+        out.textContent='Wake request accepted. Check the TV in '+i+'s.'
+        await new Promise(done=>setTimeout(done,1000))
+      }
+      out.textContent='Boot timer finished. Check the TV.'
+    }
+  } catch(err) { out.textContent=err.message }
+  finally { q('#wake').disabled=q('#editSetup').disabled=false }
+}
+
+function choice(parent,label,action) {
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=label
+  button.onclick=action
+  parent.append(button)
+}
+q('#scan').onclick=async()=>{
+  const list=q('#devices')
+  q('#scan').disabled=true
+  list.textContent='Looking for a USB controller…'
+  try {
+    const {devices}=await api('controllers')
+    list.textContent=devices.length?'':'No DualSense found. Try a USB data cable on the Bluetooth server, then scan again.'
+    for (const d of devices) {
+      const select=()=>{
+        q('#padMac').value=d.address
+        list.textContent=d.model+' found on '+d.source+'. You can unplug it now.'
+        notice.textContent=''
+      }
+      if (devices.length===1 && (!fields().controller || fields().controller===d.address)) select()
+      else choice(list,d.model+' · '+d.source+' · '+d.address,select)
+    }
+  } catch(err) { list.textContent=err.message }
+  finally { q('#scan').disabled=false }
+}
+
+async function refreshKeyboard() {
+  q('#startPair').disabled=true
+  q('#bond').textContent='Checking saved pairings…'
+  keyboard=await api('keyboard')
+  q('#known').replaceChildren()
+  q('#alias').textContent=keyboard.name||'PS5 Booter Keyboard'
+  const paired=keyboard.paired && saved.console===fields().console
+  q('#pairGuide').hidden=paired || !keyboard.available
+  q('#startPair').hidden=!keyboard.available || paired
+  q('#startPair').disabled=!keyboard.powered
+  q('#bond').textContent=paired?'Already paired. You can save without another code.':
+    !keyboard.available?'Optional keyboard setup is off. On a dedicated Linux Bluetooth server, install with --keyboard, or enter the PS5 address below.':
+    !keyboard.powered?'Turn on Bluetooth on your server and refresh this page.':'This step can fill in your console’s Bluetooth address.'
+  if (paired) choice(q('#known'),'Show pairing steps',()=>{
+    q('#pairGuide').hidden=q('#startPair').hidden=false
+    q('#known').replaceChildren()
+  })
+  for (const mac of keyboard.consoles) {
+    if (mac!==fields().console) choice(q('#known'),'Use saved PS5 · '+mac,()=>{
+      q('#consoleMac').value=mac
+      q('#bond').textContent='Using a saved pairing. No code needed.'
+      q('#known').replaceChildren()
+    })
+  }
+}
+
+function pairingMode(active) {
+  for (const el of [...tabs,q('#libraryTab'),q('#next'),q('#back'),q('#startPair'),q('#consoleMac')])
+    el.disabled=active
+  q('#stopPair').hidden=!active
+  q('#known').hidden=active
+  if (!active) {
+    session=''
+    q('#challenge').hidden=true
+    q('#pin').value=''
+    clearTimeout(timer)
+  }
+}
+
+async function pair(action,extra={}) {
+  if (busy) return
+  busy=true
+  clearTimeout(timer)
+  const status=q('#pairStatus')
+  if (action==='start') {
+    pairingMode(true)
+    status.textContent='Opening a temporary pairing window…'
+  }
+  try {
+    const event=await api('pair',{action,token:session,...extra})
+    if (event.token) session=event.token
+    const messages={
+      starting:'Preparing Bluetooth…',
+      waiting:'Pairing is open for up to 110 seconds. Select the keyboard on the PS5.',
+      code:'Enter the code shown on your TV within 25 seconds.',
+      verifying:'Waiting for the PS5 to confirm…',
+      closing:'Closing pairing…',
+      cancelled:'Pairing cancelled. You can start again.',
+      timeout:'Pairing expired. Start again to request a new code.',
+      paired:'Keyboard paired. Save your settings below.'
+    }
+    status.textContent=event.message||messages[event.phase]||'Pairing ended.'
+    if (event.phase==='paired') {
+      q('#consoleMac').value=event.address
+      q('#startPair').hidden=true
+      q('#pairGuide').hidden=true
+      q('#bond').textContent='The server saved your pairing.'
+      notice.textContent=''
+    }
+    if (event.phase==='code' && q('#challenge').hidden) {
+      q('#challenge').hidden=false
+      q('#pin').focus()
+    } else if (event.phase!=='code') q('#challenge').hidden=true
+    if (['starting','waiting','code','verifying','closing'].includes(event.phase))
+      timer=setTimeout(()=>pair('status'),700)
+    else pairingMode(false)
+  } catch(err) {
+    status.textContent=err.message+' Pairing closes automatically.'
+    pairingMode(false)
+  } finally { busy=false }
+}
+q('#startPair').onclick=()=>{
+  const console=fields().console
+  if (console && !addressOK(console)) { notice.textContent='Clear the PS5 address or enter a valid one.';return }
+  pair('start',{console})
+}
+q('#stopPair').onclick=()=>pair('cancel')
+q('#sendPin').onclick=()=>{
+  if (busy) return
+  const input=q('#pin')
+  if (!/^[0-9]{6}$/.test(input.value)) { input.focus();q('#pairStatus').textContent='Enter all six digits.'; return }
+  const code=input.value
+  input.value=''
+  pair('code',{code})
+}
+q('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q('#sendPin').click()}}
+init().catch(err=>notice.textContent=err.message)
