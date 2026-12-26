@@ -10,7 +10,7 @@ if __package__:
 else:
     from usb import controllers
 
-ROUTES = {'GET': {'/', '/setup.js', '/assets/y2jb.png','/assets/ps5bd-jb.png','/assets/webkit.svg',
+ROUTES = {'GET': {'/', '/runtime', '/setup.js', '/assets/y2jb.png','/assets/ps5bd-jb.png','/assets/webkit.svg',
                   '/setup','/preferences','/keyboard','/controllers'}, 'POST': {'/setup','/preferences','/keyboard','/controllers','/check','/wake','/pair'}}
 
 

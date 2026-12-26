@@ -54,8 +54,22 @@ def output(*args):
     return ''
 
 
+def radio_status():
+    try:
+        with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as sock:
+            sock.settimeout(6)
+            sock.connect(os.environ['BOOTER_WAKE_SOCKET'])
+            sock.sendall(b'status\n')
+            with sock.makefile('rb') as stream:
+                return json.loads(stream.readline(1024))
+    except (OSError,ValueError,KeyError):
+        return {'available':False,'message':'The Bluetooth service is unavailable. Check the radio container logs.'}
+
+
 def check(data):
     config = validate(data)
+    if os.environ.get('BOOTER_WAKE_SOCKET'):
+        return dict(power=console_state.state(config['ip']),adapter=radio_status()['message'])
     status = output('/usr/local/bin/pad','status')
     adapter = output('bluetoothctl','show')
     paired = output('bluetoothctl','devices','Paired')
@@ -74,7 +88,7 @@ def wake(data):
         return {"message":"Your PS5 is already on."}
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as sock:
         sock.settimeout(28)
-        sock.connect('/run/ps5-booter-wake.sock')
+        sock.connect(os.getenv('BOOTER_WAKE_SOCKET','/run/ps5-booter-wake.sock'))
         sock.sendall(json.dumps(config).encode()+b'\n')
         with sock.makefile('rb') as stream:
             return json.loads(stream.readline(1024))

@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!app_picker.py
+!console_state.py
+!pairing.py
+!server_wake.py
+!setup_ui.py
+!docker_ui.py
+!docker_radio.py
+!picker/
+!picker/**
+!ps5_booter/
+!ps5_booter/usb.py

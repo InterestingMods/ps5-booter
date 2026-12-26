@@ -1,12 +1,29 @@
 # PS5 Booter
 
-Turn on your PS5 from a self-hosted server, even when the console is fully off.
+**Turn on your PS5 from fully off.** PS5 Booter is a self-hosted web app that uses Bluetooth to wake your console.
 
 I built this on a Raspberry Pi. Once it’s set up, open the web page and hit **Turn on PS5**. No Remote Play session or cable between the Pi and the console.
 
 [Full setup guide](SETUP.md) · [Home Assistant](#home-assistant) · [Troubleshooting](SETUP.md#troubleshooting)
 
 ![PS5 Booter setup page](docs/setup.png)
+
+## Quick start with Docker
+
+```sh
+git clone https://github.com/InterestingMods/ps5-booter.git
+cd ps5-booter
+```
+
+| Where it runs | Start it |
+| --- | --- |
+| Raspberry Pi or Ubuntu with Docker Engine and compatible Bluetooth | `./start` |
+| Headless Linux server you want to reach from your phone | `./start --lan` |
+| Mac or Windows with Docker Desktop | `docker compose up --build` |
+
+Open the link in the terminal. Local mode uses [localhost:8770](http://localhost:8770). LAN mode prints your server address and uses the username **booter**. Run `cat .booter-password` to see the password. Keep HTTP access on a trusted LAN.
+
+Native Linux Docker mode needs the console and controller Bluetooth addresses. If you need help finding the console address, use the guided installer below. Docker Desktop runs the web panel and connects to a Linux Bluetooth server. It can’t directly use your laptop’s built-in radio.
 
 ## Setup
 

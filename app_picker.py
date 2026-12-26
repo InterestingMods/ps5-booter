@@ -84,7 +84,9 @@ class Picker(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.authorized():
             return
-        if self.path == '/controllers':
+        if self.path == '/runtime':
+            self.reply(b'{}')
+        elif self.path == '/controllers':
             self.reply(json.dumps({'devices':controllers()}).encode())
         elif self.path == '/keyboard':
             self.reply(json.dumps(setup_ui.keyboard_status(pairing.available())).encode())

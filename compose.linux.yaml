@@ -1,0 +1,46 @@
+name: ps5-booter
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "${BOOTER_LAN:-127.0.0.1}:${BOOTER_PORT:-8770}:8770"
+    cap_drop: [ALL]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    environment:
+      BOOTER_LAN: ${BOOTER_LAN:-}
+      BOOTER_PORT: ${BOOTER_PORT:-8770}
+      BOOTER_PASSWORD: ${BOOTER_PASSWORD:-}
+      BOOTER_NATIVE: "1"
+      BOOTER_TUNNEL_PORT: ""
+      BOOTER_WAKE_SOCKET: /ipc/wake.sock
+    volumes:
+      - settings:/data
+      - radio:/ipc:ro
+    depends_on:
+      radio:
+        condition: service_healthy
+  radio:
+    build:
+      context: .
+      target: radio
+    network_mode: host
+    user: "0:10001"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    volumes:
+      - radio:/ipc
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /ipc/wake.sock"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    restart: unless-stopped
+volumes:
+  settings:
+  radio:

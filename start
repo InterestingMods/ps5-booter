@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+docker compose version >/dev/null 2>&1 || { echo 'Install Docker with Compose first.' >&2; exit 1; }
+platform=$(docker info --format '{{.OperatingSystem}}' 2>/dev/null) || { echo 'Start Docker and try again.' >&2; exit 1; }
+case "${1:-}" in
+  --desktop) file=compose.yaml ;;
+  --linux|--lan) file=compose.linux.yaml ;;
+  '') case "$(uname -s):$platform" in
+        Linux:*Desktop*) file=compose.yaml ;;
+        Linux:*) file=compose.linux.yaml ;;
+        *) file=compose.yaml ;;
+      esac ;;
+  *) echo 'Usage: ./start [--linux|--desktop|--lan]' >&2; exit 2 ;;
+esac
+if [ "${1:-}" = --lan ]; then
+    command -v hostname >/dev/null
+    BOOTER_LAN=${BOOTER_LAN:-$(hostname -I | tr ' ' '\n' | awk '/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/{print;exit}')}
+    [ -n "$BOOTER_LAN" ] || { echo 'Set BOOTER_LAN to this host’s private IPv4 address.' >&2; exit 1; }
+    umask 077
+    if [ ! -s .booter-password ]; then
+        od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > .booter-password
+    fi
+    BOOTER_PASSWORD=$(cat .booter-password)
+    BOOTER_PORT=${BOOTER_PORT:-8765}
+    export BOOTER_LAN BOOTER_PORT BOOTER_PASSWORD
+fi
+docker compose -f "$file" up -d --build --wait --wait-timeout 90
+echo "Open http://${BOOTER_LAN:-localhost}:${BOOTER_PORT:-8770}"
+if [ "${1:-}" = --lan ]; then
+    echo 'Username is booter. Run cat .booter-password to see your password.'
+elif [ "$file" = compose.linux.yaml ]; then
+    echo 'For a trusted LAN, run ./start --lan instead.'
+else
+    echo 'Connect to the Linux Bluetooth server from the web page.'
+fi

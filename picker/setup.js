@@ -61,7 +61,26 @@ function displaySaved(data) {
   q('#wizard').hidden=true
 }
 
+let nativeRadio = false
+async function platform() {
+  const info = await api('runtime')
+  if (!info.native && !info.desktop) return
+  nativeRadio = info.native
+  if (nativeRadio) {
+    q('#radioInfo').textContent=info.message
+    q('#runtimeAction').onclick=()=>platform().catch(err=>notice.textContent=err.message)
+    q('#wake').disabled=!info.available
+    q('#steps button:last-child').innerHTML='<b>3</b> Address'
+    q('#setupPanel details').hidden=true
+  } else if (!info.tunnel) {
+    q('#radioInfo').textContent='Connected to your Bluetooth server'
+    q('#runtimeAction').textContent='Disconnect'
+    q('#runtimeAction').onclick=async()=>{await api('disconnect',{});location.reload()}
+  } else return
+  q('#runtime').hidden=false
+}
 async function init() {
+  await platform().catch(()=>{})
   saved=await api('setup')
   q('#ip').value=saved.ip
   q('#delay').value=saved.delay
@@ -153,6 +172,13 @@ async function refreshKeyboard() {
   q('#startPair').disabled=true
   q('#bond').textContent='Checking saved pairings…'
   keyboard=await api('keyboard')
+  if (nativeRadio) {
+    pages[2].querySelector('h2').textContent='Enter the PS5 Bluetooth address'
+    q('#bond').textContent='Use the console’s Bluetooth address. For guided keyboard pairing, use the Linux installer on a dedicated Bluetooth host.'
+    q('#consoleMac').placeholder='AA:BB:CC:DD:EE:FF'
+    q('#pairGuide').hidden=q('#startPair').hidden=true
+    return
+  }
   q('#known').replaceChildren()
   q('#alias').textContent=keyboard.name||'PS5 Booter Keyboard'
   const paired=keyboard.paired && saved.console===fields().console

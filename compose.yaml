@@ -1,0 +1,15 @@
+name: ps5-booter
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${BOOTER_PORT:-8770}:8770"
+    environment:
+      BOOTER_PORT: ${BOOTER_PORT:-8770}
+      BOOTER_TUNNEL_PORT: ${BOOTER_TUNNEL_PORT:-}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    restart: unless-stopped

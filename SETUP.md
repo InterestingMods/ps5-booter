@@ -8,6 +8,16 @@ The Bluetooth server is the Linux machine near the PS5. The web page can be on y
 
 Follow the [installation steps](README.md#setup) on a dedicated Raspberry Pi or Linux host. The installer uses systemd and expects Debian’s BlueZ layout. Keep the project directory in place after installation. The server uses the first Bluetooth adapter, `hci0`. A spare dongle alone won’t isolate other devices from the system-wide BlueZ settings.
 
+### Docker
+
+From the cloned repository, run `./start` on a Pi or Ubuntu with native Docker Engine. The equivalent Compose command is `docker compose -f compose.linux.yaml up --build`. Settings persist in the settings volume. To stop, use `docker compose -f compose.linux.yaml down`. The web panel and Bluetooth worker run separately. Only the worker uses host networking and the NET_ADMIN and NET_RAW capabilities.
+
+On a headless Linux machine, run `./start --lan` and open the link it prints. Use **booter** and the password from `cat .booter-password`. If the host has several network interfaces, set `BOOTER_LAN` to the desired private IPv4 address before starting. Keep the file private. Rerun the same command when updating. Use `./start --linux` to return to local access.
+
+On Mac or Windows, run `docker compose up --build`. Leave it running and visit [localhost:8770](http://localhost:8770). Connect using your separate Linux server’s LAN IP and Booter password. Run `docker compose down` to stop the desktop panel. The panel holds connection credentials in memory for up to 12 hours. Disconnect or restart it to sign out.
+
+For background startup add `-d` after `up`. Run `docker compose logs web` to see the link. If port 8770 is busy, set `BOOTER_PORT` before starting. USB detection depends on the Bluetooth server’s Linux input devices. Keyboard pairing requires the dedicated host installer below, outside Docker.
+
 ### Power only
 
 Already have both Bluetooth addresses? Run `./install-web --lan` without the keyboard option. Enter the addresses in steps 2 and 3. You can skip the USB cable, keyboard pairing and six-digit code. The power driver still needs a compatible adapter and briefly changes its Bluetooth address during wake. Don’t share that adapter with active connections.

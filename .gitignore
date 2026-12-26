@@ -20,3 +20,10 @@ __pycache__/
 !/install-keyboard
 !/SETUP.md
 !/docs/
+!/Dockerfile
+!/.dockerignore
+!/compose.yaml
+!/compose.linux.yaml
+!/docker_ui.py
+!/docker_radio.py
+!/start
