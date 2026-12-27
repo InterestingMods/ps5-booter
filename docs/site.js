@@ -3,7 +3,7 @@ const q = selector => document.querySelector(selector)
 const repo = 'https://github.com/InterestingMods/ps5-booter'
 const setup = repo+'/blob/main/SETUP.md'
 const clone = 'git clone '+repo+'.git\ncd ps5-booter'
-const add = q('.hero .links a:last-child').href
+const add = q('#haAdd').href
 const guides = {
   pi: {
     title:'Start with a dedicated Pi',
@@ -38,42 +38,59 @@ const guides = {
     ]
   }
 }
+
+function terminal(code) {
+  const box=document.createElement('div')
+  box.className='term'
+  const bar=document.createElement('div')
+  bar.className='tbar'
+  const label=document.createElement('span')
+  label.textContent='Terminal'
+  const copy=document.createElement('button')
+  copy.type='button'
+  copy.className='copyCode'
+  const idle='Copy'
+  copy.textContent=idle
+  const pre=document.createElement('pre')
+  pre.textContent=code
+  copy.onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(code)
+      copy.textContent='Copied ✓'
+      copy.classList.add('ok')
+    } catch {
+      window.getSelection().selectAllChildren(pre)
+      copy.textContent='Selected · press Ctrl/Cmd + C'
+    }
+    setTimeout(()=>{copy.textContent=idle;copy.classList.remove('ok')},2200)
+  }
+  bar.append(label,copy)
+  box.append(bar,pre)
+  return box
+}
+
 function render(path) {
   const {title,intro,steps}=guides[path]
   document.querySelectorAll('[data-path]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.path===path)))
   const guide=q('#guide')
   guide.innerHTML='<h3>'+title+'</h3><p>'+intro+'</p>'
-  steps.forEach(([name,text,code],index)=>{
-    const detail=document.createElement('details')
-    detail.open=index===0
-    detail.innerHTML='<summary>'+(index+1)+'. '+name+'</summary><p>'+text+'</p>'
-    if (code) {
-      const pre=document.createElement('pre')
-      pre.textContent=code
-      const copy=document.createElement('button')
-      copy.className='copyCode'
-      copy.textContent='Copy command'+(code.includes('\n')?'s':'')
-      copy.onclick=async()=>{
-        try {
-          await navigator.clipboard.writeText(code)
-          copy.textContent='Copied ✓'
-        } catch {
-          window.getSelection().selectAllChildren(pre)
-          copy.textContent='Selected · press Ctrl/Cmd + C'
-        }
-      }
-      detail.append(pre,copy)
-    }
-    guide.append(detail)
+  const list=document.createElement('ol')
+  list.className='timeline'
+  steps.forEach(([name,text,code])=>{
+    const item=document.createElement('li')
+    item.innerHTML='<h4>'+name+'</h4><p>'+text+'</p>'
+    if (code) item.append(terminal(code))
+    list.append(item)
   })
   const more=document.createElement('a')
   more.className='textLink'
   more.href=setup
   more.textContent='Full instructions on GitHub ↗'
-  guide.append(more)
+  guide.append(list,more)
 }
 document.querySelectorAll('[data-path]').forEach(button=>button.onclick=()=>render(button.dataset.path))
 render('pi')
+
 let count=5
 function tiles(delta) {
   count=Math.max(0,Math.min(5,count+delta))
@@ -90,14 +107,20 @@ function tiles(delta) {
 q('#minus').onclick=()=>tiles(-1)
 q('#plus').onclick=()=>tiles(1)
 tiles(0)
+
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 q('#demo').onclick=async()=>{
+  const visual=q('.visual')
   q('#demo').disabled=true
-  q('.visual').classList.add('play')
-  for(const label of ['Sending wake…','Booting…','PS5 is on ✓']){
+  visual.classList.add('play')
+  for (const label of ['Sending wake…','Booting…']) {
     q('#demoText').textContent=label
-    await new Promise(resolve=>setTimeout(resolve,1350))
+    await pause(1350)
   }
+  visual.classList.replace('play','done')
+  q('#demoText').textContent='PS5 is on ✓'
+  await pause(1800)
   q('#demoText').textContent='Turn on PS5'
-  q('.visual').classList.remove('play')
+  visual.classList.remove('done')
   q('#demo').disabled=false
 }

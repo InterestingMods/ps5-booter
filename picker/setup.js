@@ -47,6 +47,7 @@ function showStep(index) {
   step=index
   tabs.forEach((tab,i)=>{
     tab.setAttribute('aria-current', i===step ? 'step' : 'false')
+    tab.dataset.done=String(i<step)
     pages[i].hidden=i!==step
   })
   q('#back').hidden=step===0
@@ -59,6 +60,8 @@ function syncPowerButton() {
   const alreadyOn=powerState==='on'||powerState==='connected via Bluetooth'
   q('#wake').hidden=alreadyOn && !waking
   q('#wake').disabled=waking || !radioReady || !powerState || alreadyOn
+  q('#ready').dataset.waking=String(waking)
+  q('#ready').dataset.power=alreadyOn?'on':''
 }
 async function refreshPower() {
   clearTimeout(powerPoll)
@@ -291,6 +294,7 @@ async function refreshKeyboard() {
   keyboard=await api('keyboard')
   if (nativeRadio) {
     pages[2].querySelector('h2').textContent='Enter the PS5 Bluetooth address'
+    q('#pairIntro').hidden=true
     q('#bond').textContent='Use the console’s Bluetooth address. For guided keyboard pairing, use the Linux installer on a dedicated Bluetooth host.'
     q('#consoleMac').placeholder='AA:BB:CC:DD:EE:FF'
     q('#pairGuide').hidden=q('#startPair').hidden=true
@@ -464,6 +468,32 @@ function summary() {
   q('#resetMacro').disabled=unchanged
   q('#addStep').disabled=draft.length>=32
   q('#macroFeedback').textContent=unchanged?'Saved on your server.':'Unsaved changes'
+  q('#macroPanel').dataset.dirty=String(!unchanged)
+  route(delay)
+}
+const glyphs={enter:'Enter',up:'↑',down:'↓',left:'←',right:'→',escape:'Esc',pause:'PS'}
+function route(delay) {
+  const box=q('#route')
+  const chip=(text,cls)=>{
+    const el=document.createElement('span')
+    el.className=cls
+    el.textContent=text
+    box.append(el)
+    return el
+  }
+  box.replaceChildren()
+  chip('Power on','chip start')
+  if (Number.isInteger(delay) && delay>0) chip(delay+'s','wait')
+  if (!draft.length) return chip('No keys · power only','empty')
+  for (const s of draft) {
+    if (s.wait>0) chip(s.wait+'s','wait')
+    const key=chip(glyphs[s.key]||s.key,'chip')
+    if (s.count>1) {
+      const times=document.createElement('i')
+      times.textContent='×'+s.count
+      key.append(times)
+    }
+  }
 }
 function loadSteps(steps) {
   draft=steps.map(({key,wait,count})=>({key,wait,count}))
@@ -482,9 +512,11 @@ function loadSteps(steps) {
       field.value=step[prop]
       field.oninput=()=>{step[prop]=field.valueAsNumber;summary()}
     })
-    for (const [label,delta] of [['↑',-1],['↓',1],['Remove',0]]) {
+    for (const [label,delta] of [['↑',-1],['↓',1],['✕',0]]) {
       const button=document.createElement('button')
+      button.type='button'
       button.textContent=label
+      button.title=delta===0?'Remove step':delta<0?'Move up':'Move down'
       button.setAttribute('aria-label',(delta===0?'Remove':delta<0?'Move up':'Move down')+' step '+(i+1))
       button.disabled=i+delta<0||i+delta>=draft.length
       button.onclick=()=>{

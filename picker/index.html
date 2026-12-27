@@ -1,71 +1,277 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PS5 Booter · Setup</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b18" media="(prefers-color-scheme: dark)">
+<title>PS5 Booter</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#151c32;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-header{border-bottom:1px solid #e0e5ee;background:white}nav,main{max-width:1050px;margin:auto;padding:0 28px}
-nav,.row,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-nav{height:78px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.brand svg{width:36px}
-small,p{color:#66718a}small{font-size:14px}main{padding-top:9vh}h1{font-size:clamp(32px,5vw,44px);letter-spacing:-1.7px;margin:0}p{margin:12px 0 32px;line-height:1.5}
-button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #d6ddec;background:white;padding:11px 18px;border-radius:11px;font-weight:600}
-button:hover{border-color:#4360ef;color:#2641c9}button:focus-visible{outline:3px solid #94bfff;outline-offset:3px}
-.row{margin:30px 0;padding:22px 24px;background:#e8edfb;border-radius:16px;flex-wrap:wrap}.row strong{display:block;margin-top:5px;overflow-wrap:anywhere}
-input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-radius:10px}label{font-size:14px;font-weight:600}
-.actions{justify-content:flex-end}#save{background:#3455ee;color:white}h2{margin-top:0}#message{color:#a32a39}
-[hidden]{display:none!important}nav .tabs{display:flex;gap:4px}nav button{font-size:14px;background:transparent;border:0;padding:10px 14px}nav button.active{color:#2641c9;background:#e8edfb}
-#setupPanel{max-width:760px;margin:auto}.panel{background:white;border:1px solid #dee4ee;border-radius:20px;padding:26px;margin:18px 0}.panel h2{font-size:21px;margin:0 0 9px;letter-spacing:-.5px}.panel p{font-size:15px;margin:0 0 20px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.primary{background:#3455ee;color:white}.primary:hover{background:#253fc7;color:white}button:disabled{opacity:.5;cursor:progress}#details{overflow-wrap:anywhere;line-height:1.5}#details div{padding:10px 0;border-bottom:1px solid #edf0f6;font-size:14px}#details b{display:block;margin-bottom:4px}#notice{margin-top:12px;color:#2641c9}#setupPanel .actions{flex-wrap:wrap}summary{cursor:pointer;color:#3455ee;font-weight:600}details{margin:20px 0;line-height:1.6}#haLink{display:inline-block;color:#2641c9}main{padding-top:6vh;padding-bottom:50px}
-@media(max-width:560px){nav{padding:0 14px}.brand{font-size:17px;gap:7px}.brand svg{width:28px}nav button{padding:9px}.grid{display:block}.panel{padding:18px}.actions button{font-size:14px;padding:10px}}
-#steps{display:flex;gap:8px;margin:24px 0 18px}#steps button{flex:1;background:none;padding:10px 5px;color:#637089;border:0}
-#steps b{display:inline-grid;place-items:center;border-radius:50%;height:26px;width:26px;margin-right:8px;font-size:14px;background:#e3e8f4}
-#steps [aria-current=step]{background:#e4ebff;color:#2743c0}#steps [aria-current=step] b{background:#3455ee;color:white}
-#configuration{padding:32px}#configuration .actions{margin-top:24px;padding-top:18px;border-top:1px solid #e5e8f0}
-#configuration h2{font-size:24px;letter-spacing:-.65px}#configuration ol{padding-left:22px;line-height:1.5}#configuration li{margin:10px 0}
-#configuration input{margin-bottom:10px}#challenge{padding:20px;margin:18px 0;border-radius:12px;background:#f0f4ff}
-#pin{font-size:24px;letter-spacing:.35em;font-variant-numeric:tabular-nums}#challenge button{margin-top:5px}
-#btResults,#devices,#pairStatus,#known,#details{color:#345092;overflow-wrap:anywhere;margin:14px 0;line-height:1.55;font-size:15px}
-#btResults button,#known button,#devices button{margin:5px 5px 5px 0;font-size:14px}
-#ready{border:1px solid #dde4f1;border-radius:22px;padding:44px 34px;background:white}
-.eyebrow{font-size:12px;color:#3455ee;letter-spacing:.11em;font-weight:700}#ready h1{margin-top:15px}
-#powerResult{margin:18px 0 0}#setupPanel details p{margin:16px 0}#setupPanel summary{font-size:15px}
-@media(max-width:560px){#steps{gap:3px}#steps button{font-size:13px}#steps b{display:grid;margin:0 auto 6px}#configuration,#ready{padding:20px}#ready button{display:block;margin-top:10px;width:100%}}
-#macroPanel{max-width:760px;margin:auto}
-#presets,.tools,.stepButtons{display:flex;flex-wrap:wrap;gap:8px}
-#presets button,.tools button,.stepButtons button{font-size:14px;padding:10px 12px}
-#presets button[aria-pressed=true]{background:#e8edff;color:#2743c0;border-color:#3455ee}
-#sequence{list-style:none;padding:0;margin:8px 0 18px}
-#sequence li{display:grid;grid-template-columns:24px 1fr 88px 88px auto;gap:10px;align-items:center;border-bottom:1px solid #e7ebf4;padding:12px 0}
-#sequence input,#sequence select{margin:5px 0 0;min-width:0;width:100%;background:white;font:inherit;padding:9px;border:1px solid #ced6e5;border-radius:9px;color:inherit}
-#sequence label{color:#43506c;font-size:13px;min-width:0}
-.stepButtons{align-self:end;gap:4px}.stepButtons button{padding:8px 10px}
-#sequence button:disabled{cursor:default}
-#summary{font-size:14px;color:#2743c0;line-height:1.6;background:#f1f5ff;padding:14px;border-radius:12px;margin:18px 0 0}
-#macroFeedback{margin:12px 0;color:#2543ad}
-#deviceInfo{margin:18px 0;line-height:1.5}
-@media(max-width:640px){main{padding:32px 14px}#sequence li{grid-template-columns:20px 1fr 62px 62px;gap:6px}.stepButtons{grid-column:2/-1;justify-content:flex-end}.brand{font-size:16px}nav button{padding:8px}.panel{padding:16px}}
-#bootTiming{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
-#bootTiming input{width:82px;margin:0 0 0 8px;padding:10px}
-#bootTiming button{color:#2946ca;padding:8px 10px;font-size:13px}
-#timingHelp{font-size:14px;margin:0}
-#consolePower{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:#eff3fa;color:#41516b;font-weight:700;font-size:14px;margin-bottom:18px}
-#consolePower:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-#consolePower[data-mode="on"]{color:#067253;background:#e1faed}
-#consolePower[data-mode="rest"]{color:#925008;background:#fff2d8}
-#cardYaml{width:100%;font:13px/1.6 monospace;border:1px solid #ced6e5;border-radius:10px;background:#f5f7fb;color:#172344;margin:0 0 10px;padding:12px}
+:root{
+  --bg:#f4f6fb;--surface:#fff;--surface-2:#f3f5fa;--surface-3:#e9edf6;--line:#e2e7f0;--line-strong:#cfd6e4;
+  --ink:#0d1330;--ink-2:#2b3452;--muted:#5d6886;--faint:#8a94ae;
+  --accent:#2f54eb;--accent-hover:#2343cc;--accent-ink:#fff;--accent-soft:#eaf0ff;--accent-text:#2443c8;
+  --ok:#0b8a5d;--ok-soft:#e2f7ee;--warn:#9a5600;--warn-soft:#fff2d9;--danger:#c42a43;--danger-soft:#fdecef;
+  --ring:0 0 0 4px #2f54eb33;--shadow:0 1px 2px #0d13300a,0 8px 28px #0d133010;--shadow-lg:0 24px 60px #1b2c8a26;
+  --radius:20px;--radius-sm:12px;
+  --font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#070b18;--surface:#0e1426;--surface-2:#131a30;--surface-3:#1a2340;--line:#1f2843;--line-strong:#2c3758;
+  --ink:#eef1ff;--ink-2:#cfd6ee;--muted:#98a2c3;--faint:#6c769a;
+  --accent:#5876ff;--accent-hover:#6d88ff;--accent-ink:#fff;--accent-soft:#18224a;--accent-text:#9db1ff;
+  --ok:#41d99b;--ok-soft:#0f2c25;--warn:#ffbe5c;--warn-soft:#2e2310;--danger:#ff6b81;--danger-soft:#33141c;
+  --ring:0 0 0 4px #5876ff44;--shadow:0 1px 2px #0006,0 10px 30px #0005;--shadow-lg:0 24px 70px #2a46ff2e;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+body:before{content:"";position:fixed;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 0,var(--accent-soft),transparent 70%)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.1;letter-spacing:-.035em;font-weight:780}
+h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;font-weight:720}
+p,small{color:var(--muted)}
+small{font-size:13.5px;display:block;margin-top:6px}
+strong{color:var(--ink);font-weight:680}
+a{color:var(--accent-text);font-weight:600;text-underline-offset:3px}
+code{font:13.5px var(--mono);background:var(--surface-3);padding:2px 6px;border-radius:6px}
+
+/* ---------- controls ---------- */
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;
+  border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--radius-sm);font-weight:640;font-size:15px;
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent-text)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:none;box-shadow:var(--ring)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 18px #2f54eb33}
+.primary:hover:not(:disabled){background:var(--accent-hover);color:var(--accent-ink);border-color:transparent}
+.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.ghost:hover:not(:disabled){background:var(--surface-3);border-color:transparent;color:var(--ink)}
+label{display:block;font-size:14px;font-weight:620;color:var(--ink-2)}
+input,select{display:block;width:100%;height:48px;margin-top:8px;padding:0 14px;background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:16px;font-weight:500;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--faint)}
+input:focus,select:focus{border-color:var(--accent)}
+input:disabled{opacity:.6}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a94ae' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+#padMac,#consoleMac{font-family:var(--mono);letter-spacing:.04em}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+nav{max-width:760px;margin:auto;height:64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:760;font-size:17px;letter-spacing:-.02em}
+.brand svg{width:32px;height:32px;filter:drop-shadow(0 4px 10px #2f54eb40)}
+.tabs{display:flex;padding:4px;gap:2px;background:var(--surface-3);border-radius:14px}
+.tabs button{min-height:36px;padding:0 16px;border:0;background:transparent;border-radius:10px;font-size:14px;color:var(--muted)}
+.tabs button:hover:not(:disabled){color:var(--ink);border:0}
+.tabs button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #0d133018,0 1px 1px #0d13300d}
+
+main{max-width:760px;margin:auto;padding:32px 20px calc(64px + env(safe-area-inset-bottom))}
+.eyebrow{display:inline-block;font-size:12px;font-weight:720;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text);margin-bottom:8px}
+.lead{margin-top:10px;font-size:16.5px;max-width:560px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.status:empty,#notice:empty,#details:empty,#btResults:empty,#devices:empty,#pairStatus:empty,#known:empty,#powerResult:empty,#macroHint:empty{display:none}
+
+/* ---------- runtime banner ---------- */
+#runtime{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding:12px 12px 12px 18px;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:14.5px;color:var(--ink-2)}
+#runtime span{display:flex;align-items:center;gap:10px}
+#runtime span:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+#runtime button{min-height:38px;font-size:14px}
+
+/* ---------- home / ready ---------- */
+#ready{position:relative;overflow:hidden;text-align:center;padding:36px 28px 26px}
+#ready:before{content:"";position:absolute;inset:-40% -20% auto;height:420px;pointer-events:none;
+  background:radial-gradient(closest-side,var(--accent-soft),transparent);opacity:.9}
+#ready>*{position:relative}
+#ready h1{margin:0 0 6px}
+#savedIp{font-size:15px;font-variant-numeric:tabular-nums}
+#consolePower{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 14px 6px 12px;border-radius:999px;
+  background:var(--surface-3);color:var(--muted);font-weight:650;font-size:13.5px}
+#consolePower:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#consolePower[data-mode="on"]{color:var(--ok);background:var(--ok-soft)}
+#consolePower[data-mode="on"]:before{box-shadow:0 0 0 0 currentColor;animation:beat 2s infinite}
+#consolePower[data-mode="rest"]{color:var(--warn);background:var(--warn-soft)}
+@keyframes beat{70%{box-shadow:0 0 0 7px transparent}}
+.stage{display:grid;place-items:center;height:248px;margin:6px 0}
+#wake,.onMark{grid-area:1/1;width:184px;height:184px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#wake{border:0;padding:0;color:#fff;font-size:15.5px;font-weight:700;letter-spacing:-.01em;
+  background:radial-gradient(circle at 50% 30%,#6f8cff,var(--accent) 55%,#1f3bc4);
+  box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 14%,transparent),0 0 0 22px color-mix(in srgb,var(--accent) 7%,transparent),0 22px 50px #2f54eb59,inset 0 2px 0 #ffffff40}
+#wake svg{width:46px;height:46px}
+#wake:hover:not(:disabled){color:#fff;transform:translateY(-2px) scale(1.02);box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 18%,transparent),0 0 0 26px color-mix(in srgb,var(--accent) 8%,transparent),0 28px 60px #2f54eb6b,inset 0 2px 0 #ffffff40}
+#wake:disabled{opacity:1;cursor:not-allowed;filter:saturate(.25) brightness(1.05);box-shadow:0 0 0 10px var(--surface-3),0 12px 30px #0d133018}
+#ready[data-waking="true"] #wake{filter:none;cursor:progress;animation:ripple 1.6s infinite}
+#ready[data-waking="true"] #wake svg{animation:spinIn 1.6s ease-in-out infinite}
+@keyframes ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent),0 0 0 0 color-mix(in srgb,var(--accent) 25%,transparent),0 22px 50px #2f54eb59}
+  100%{box-shadow:0 0 0 22px transparent,0 0 0 44px transparent,0 22px 50px #2f54eb59}}
+@keyframes spinIn{50%{transform:scale(.88);opacity:.75}}
+.onMark{display:none;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:15px;box-shadow:0 0 0 10px color-mix(in srgb,var(--ok) 10%,transparent)}
+.onMark svg{width:44px;height:44px}
+#ready[data-power="on"]:not([data-waking="true"]) .onMark{display:flex}
+#powerResult{min-height:24px;margin:0 auto 4px;max-width:420px;font-size:15px;font-weight:560;color:var(--ink-2)}
+.readyFoot{display:flex;justify-content:center;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* ---------- extras (cards under home) ---------- */
+.extras{display:grid;gap:12px;margin-top:16px}
+.extras>details,#deviceInfo{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#deviceInfo{margin:0;padding:14px 18px;font-size:14.5px;display:flex;gap:10px;align-items:center}
+#deviceInfo:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:640;font-size:15px;border-radius:12px}
+details>summary::-webkit-details-marker{display:none}
+details>summary:after{content:"";flex:none;width:9px;height:9px;border:solid var(--faint);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details[open]>summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+.extras>details>summary,.tips>details>summary{padding:16px 18px}
+.extras>details>:not(summary),.tips>details>:not(summary){margin:0 18px 14px}
+.extras>details>:last-child,.tips>details>:last-child{margin-bottom:18px}
+details p{font-size:14.5px}
+#haLink{display:inline-flex}
+#cardYaml{display:block;width:calc(100% - 36px);font:12.5px/1.65 var(--mono);border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink-2);padding:12px 14px;resize:vertical}
+
+/* ---------- wizard ---------- */
+#wizard .lead{margin-bottom:26px}
+#steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 18px}
+#steps button{position:relative;flex-direction:column;gap:8px;min-height:0;height:auto;padding:0 4px 6px;border:0;background:none;color:var(--faint);font-size:13.5px;font-weight:620}
+#steps button:hover:not(:disabled){color:var(--ink);border:0}
+#steps button:not(:first-child):before{content:"";position:absolute;top:17px;right:calc(50% + 26px);left:calc(-50% + 26px);height:2px;border-radius:2px;background:var(--line-strong)}
+#steps b{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);color:var(--muted);font-size:14px;font-weight:720;transition:.2s}
+#steps [data-done="true"]{color:var(--ink-2)}
+#steps [data-done="true"] b{background:var(--accent-soft);border-color:var(--accent-soft);color:transparent}
+#steps [data-done="true"] b:after{content:"";position:absolute;width:12px;height:7px;border:solid var(--accent-text);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+#steps [data-done="true"]:before,#steps [aria-current=step]:before{background:var(--accent)!important}
+#steps [aria-current=step]{color:var(--ink)}
+#steps [aria-current=step] b{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--accent-soft)}
+#configuration{padding:30px}
+#configuration h2{font-size:22px;margin-bottom:6px}
+#configuration .step>p{margin-bottom:22px;font-size:15.5px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+ol.guide{list-style:none;counter-reset:g;padding:0;margin:0 0 18px;display:grid;gap:10px}
+ol.guide li{counter-increment:g;position:relative;padding:14px 16px 14px 56px;background:var(--surface-2);border-radius:14px;font-size:15px;color:var(--ink-2)}
+ol.guide li:before{content:counter(g);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-strong);font-size:13px;font-weight:720;color:var(--accent-text)}
+.note{font-size:14px;margin:0 0 18px;padding-left:14px;border-left:3px solid var(--line-strong)}
+.field{margin-top:22px}
+.btnRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#details,#btResults,#devices,#pairStatus,#bond,#known,#notice{overflow-wrap:anywhere;font-size:14.5px;line-height:1.55}
+#details,#btResults,#devices,#pairStatus{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+#btResults,#devices,#known{display:flex;flex-direction:column;gap:8px}
+#btResults button,#devices button,#known button{white-space:normal;justify-content:flex-start;width:100%;min-height:54px;padding:0 16px 0 14px;text-align:left;font-family:var(--mono);font-size:13.5px;font-weight:600;background:var(--surface)}
+#btResults button:before,#devices button:before{content:"";flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235876ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1 3.6A3 3 0 0 1 16.6 16l-1.4-1.6H8.8L7.4 16a3 3 0 0 1-5.2-2.2l1-3.6A4.5 4.5 0 0 1 7.5 7Z'/%3E%3Cpath d='M7 10v3M5.5 11.5h3'/%3E%3Ccircle cx='16' cy='11' r='.6' fill='%235876ff'/%3E%3Ccircle cx='18' cy='12.6' r='.6' fill='%235876ff'/%3E%3C/svg%3E") center/20px no-repeat}
+#known{margin:12px 0 0}
+#known button{font-family:var(--font);font-size:14px}
+#bond{margin:-10px 0 18px;color:var(--muted)}
+#bond:empty{display:none}
+#usbGuide{margin:18px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 16px}
+#usbGuide summary{padding:14px 0;color:var(--ink-2)}
+#usbGuide p{margin:0 0 14px}
+#usbGuide>:last-child{margin-bottom:16px}
+#challenge{margin:16px 0 0;padding:20px;border-radius:16px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+#pin{height:64px;margin:10px 0 14px;text-align:center;font:600 30px var(--mono);letter-spacing:.5em;padding-left:.5em;font-variant-numeric:tabular-nums}
+#challenge button{width:100%}
+#notice{margin-top:20px;padding:12px 14px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-weight:560}
+#configuration .actions{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+#configuration .actions #next{margin-left:auto;min-width:148px}
+#next:after{content:"→";font-weight:500}
+
+/* ---------- macro ---------- */
+#macroPanel>.lead{margin-bottom:24px}
+.sub{padding:24px 0;border-top:1px solid var(--line)}
+.sub:first-child{padding-top:0;border-top:0}
+.sub h2{margin-bottom:4px}
+.sub>p{font-size:14.5px;margin-bottom:16px}
+#macroHint{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink-2);padding:12px 14px;border-radius:12px;background:var(--surface-2);margin-bottom:24px}
+#macroHint:before{content:"i";flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--accent);color:#fff;font:italic 700 12px Georgia,serif}
+#presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#presets button{white-space:normal;flex-direction:column;align-items:flex-start;gap:3px;min-height:0;padding:14px 16px;text-align:left;border-radius:14px;font-size:15px}
+#presets button span{font-size:13px;font-weight:500;color:var(--muted)}
+#presets button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent)}
+#bootTiming{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+#bootTiming label{flex:0 0 180px}
+#bootTiming .unit{position:relative;display:block}
+#bootTiming .unit:after{content:"sec";position:absolute;right:14px;top:50%;transform:translateY(-50%);margin-top:4px;color:var(--faint);font-size:14px;font-weight:500;pointer-events:none}
+#macroDelay{padding-right:48px;font-variant-numeric:tabular-nums}
+#defaultDelay{min-height:48px;font-size:14px}
+#timingHelp{font-size:14px;margin-top:10px}
+#route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:14px;border-radius:14px;background:var(--surface-2);min-height:58px}
+#route .chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 2px 0 var(--line-strong);font:600 13px var(--font);color:var(--ink-2);white-space:nowrap}
+#route .chip i{font-style:normal;color:var(--accent-text);font-weight:700}
+#route .wait{font-size:12px;color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums}
+#route .start{background:var(--accent);border-color:var(--accent);box-shadow:0 2px 0 #1f3bc4;color:#fff}
+#route .empty{color:var(--muted);font-size:14px}
+#summary{font-size:14px;font-weight:600;color:var(--accent-text);margin-bottom:6px}
+#sequence{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+#sequence li{display:grid;grid-template-columns:32px minmax(0,1fr) 92px 92px auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#sequence li:hover{border-color:var(--line-strong)}
+#sequence small{margin:0 0 8px;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--surface-3);color:var(--ink-2);font-size:13px;font-weight:720}
+#sequence label{font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+#sequence input,#sequence select{height:44px;margin-top:5px;font-size:15px;font-variant-numeric:tabular-nums}
+.stepButtons{display:flex;gap:4px}
+.stepButtons button{width:44px;min-height:44px;padding:0;font-size:16px;color:var(--muted);border-color:var(--line)}
+.stepButtons button:last-child:hover:not(:disabled){color:var(--danger);border-color:var(--danger)}
+.stepButtons button:disabled{opacity:.3}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:42px;font-size:14px}
+#addStep{border-style:dashed}
+.savebar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px -12px -12px;padding:12px 12px 12px 18px;
+  border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
+#macroFeedback{font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px}
+#macroFeedback:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+#macroPanel[data-dirty="true"] #macroFeedback{color:var(--warn)}
+#macroPanel[data-dirty="true"] #macroFeedback:before{background:var(--warn)}
+#saveMacro{min-width:140px}
+.tips{display:grid;gap:12px;margin-top:16px}
+.tips>details{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+
+footer{max-width:760px;margin:auto;padding:0 20px 36px;font-size:13px;color:var(--faint);display:flex;justify-content:center;gap:16px}
+footer a{color:var(--muted);font-weight:560;text-decoration:none}
+footer a:hover{color:var(--accent-text)}
+
+@media(max-width:640px){
+  nav{height:58px;padding:0 14px}.brand{font-size:16px}.brand svg{width:28px;height:28px}
+  .tabs button{padding:0 13px}
+  main{padding:22px 14px 48px}
+  .panel,#configuration{padding:20px}
+  #ready{padding:28px 18px 20px}
+  .stage{height:228px}#wake,.onMark{width:168px;height:168px}
+  .grid{grid-template-columns:1fr;gap:14px}
+  #steps button{font-size:12.5px}
+  #presets{grid-template-columns:1fr}
+  #presets button{flex-direction:row;justify-content:space-between;align-items:center}
+  #sequence li{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding:10px}
+  #sequence li>label:first-of-type{grid-column:2/-1}
+  #sequence li>label:nth-of-type(2){grid-column:2}
+  .stepButtons{gap:3px}
+  .stepButtons button{width:36px;min-height:44px;font-size:15px}
+  #bootTiming label{flex:1 1 150px}
+  .savebar{margin:20px -8px -8px;bottom:max(8px,env(safe-area-inset-bottom))}
+  #configuration .actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="macroTab">Macro</button></div></nav></header>
+<header><nav><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b7cff"/><stop offset="1" stop-color="#2440d6"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M20 9v10m-6.5-6.2a10 10 0 1 0 13 0" stroke="white" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs" role="tablist"><button id="setupTab" type="button">Setup</button><button id="macroTab" type="button">Macro</button></div></nav></header>
 <main><section id="setupPanel">
-<div hidden id="runtime" class="row" style="margin-top:0"><span id="radioInfo"></span><button id="runtimeAction" type="button">Check again</button></div>
-<div id="ready" hidden>
-  <span class="eyebrow">SAVED CONSOLE</span>
+<div hidden id="runtime"><span id="radioInfo"></span><button id="runtimeAction" type="button">Check again</button></div>
+
+<div id="ready" class="panel" hidden>
+  <span class="eyebrow">Saved console</span>
   <h1>PlayStation 5</h1>
   <p id="savedIp"></p>
-  <div><span role="status" id="consolePower">Checking console…</span></div>
-  <button class="primary" id="wake" type="button" disabled>Turn on PS5</button>
-  <button id="editSetup" type="button">Edit setup</button>
+  <span role="status" id="consolePower">Checking console…</span>
+  <div class="stage">
+    <button id="wake" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>Turn on PS5</button>
+    <div class="onMark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>PS5 is on</div>
+  </div>
   <p id="powerResult" role="status"></p>
+  <div class="readyFoot"><button id="editSetup" class="ghost" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/></svg>Edit setup</button></div>
 </div>
+
 <div id="wizard">
+<span class="eyebrow">First-time setup</span>
 <h1>Set up PS5 Booter</h1>
-<p>Keep your PS5 on and your DualSense nearby.</p>
+<p class="lead">Three quick steps. Keep your PS5 on and your DualSense nearby.</p>
 <div id="steps" aria-label="Setup steps">
 <button type="button"><b>1</b> Console</button>
 <button type="button"><b>2</b> Controller</button>
@@ -74,8 +280,8 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <form class="panel" id="configuration" novalidate>
 <section class="step">
 <h2>Find your console</h2>
-<p>On your PS5, go to <strong>Settings → Network → Connection Status → View Connection Status</strong>. Enter the IPv4 address shown there.</p>
-<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay in seconds<input id="delay" autocomplete="off" required type="number" value="20" min="1" max="180"></label></div>
+<p>On your PS5, go to <strong>Settings → Network → Connection Status → View Connection Status</strong> and copy the IPv4 address.</p>
+<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay (seconds)<input id="delay" autocomplete="off" required type="number" value="20" min="1" max="180"></label></div>
 <button id="check" type="button">Test connection</button>
 <div id="details" aria-live="polite"></div>
 </section>
@@ -83,48 +289,51 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <h2>Find your DualSense</h2>
 <p>Use a controller that already turns on this PS5.</p>
 <div id="btGuide">
-<ol>
+<ol class="guide">
 <li>Unplug the USB cable. Hold <strong>PS</strong> until the controller lights go out.</li>
 <li>Hold <strong>Create</strong> (the small button left of the touchpad) and <strong>PS</strong> together until the light bar flashes.</li>
 <li>Tap <strong>Scan via Bluetooth</strong> and choose your controller below.</li>
 </ol>
-<p>Booter only reads the address. It won’t pair your controller with the Pi. The controller is temporarily disconnected from your PS5 while it flashes.</p>
-<button type="button" class="primary" id="scanBt">Scan via Bluetooth</button>
-<button type="button" hidden id="stopBt">Stop scan</button>
+<p class="note">Booter only reads the address. It won’t pair your controller with the Pi. The controller is temporarily disconnected from your PS5 while it flashes.</p>
+<div class="btnRow"><button type="button" class="primary" id="scanBt">Scan via Bluetooth</button>
+<button type="button" hidden id="stopBt">Stop scan</button></div>
 <div id="btResults" role="status"></div>
 </div>
 <details id="usbGuide"><summary>Use a USB cable instead</summary>
 <p>Plug the controller into your Bluetooth server with a USB data cable. In Home Assistant, you can also try the Home Assistant host’s USB port.</p>
 <button id="scan" type="button">Find USB controller</button>
 <div id="devices" role="status"></div></details>
-<label>DualSense Bluetooth address<input id="padMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-<small>Already know the address? Enter it here and press Continue.</small>
+<div class="field"><label>DualSense Bluetooth address<input id="padMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<small>Already know the address? Enter it here and press Continue.</small></div>
 </section>
 <section class="step" hidden>
 <h2>Pair the server as a keyboard</h2>
+<p id="pairIntro">Pairing also lets Booter press buttons for you after boot, like signing in or opening an app.</p>
 <p id="bond" role="status"></p>
 <div id="pairGuide">
-<ol>
+<ol class="guide">
 <li>On PS5, open <strong>Settings → Accessories → General → Bluetooth Accessories</strong>.</li>
 <li>Choose <strong>Start pairing</strong> here, then select <strong id="alias">PS5 Booter Keyboard</strong> on the TV.</li>
 <li>If the TV shows six digits, enter them here. The code is temporary. A saved pairing normally reconnects without it.</li>
 </ol>
 </div>
-<button id="startPair" type="button">Start pairing</button>
-<button id="stopPair" type="button" hidden>Cancel pairing</button>
+<div class="btnRow"><button id="startPair" type="button" class="primary">Start pairing</button>
+<button id="stopPair" type="button" hidden>Cancel pairing</button></div>
 <div id="pairStatus" role="status"></div>
 <div id="challenge" hidden>
 <label>Six-digit code on the TV<input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" pattern="[0-9]{6}" placeholder="000000" spellcheck="false"></label>
 <button id="sendPin" type="button" class="primary">Confirm code</button>
 </div>
 <div id="known"></div>
-<label>PS5 Bluetooth address<input id="consoleMac" placeholder="Filled in after pairing" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-<small>For power alone, skip pairing if you already know this address. Wi-Fi and Ethernet addresses won’t work.</small>
+<div class="field"><label>PS5 Bluetooth address<input id="consoleMac" placeholder="Filled in after pairing" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<small>For power alone, skip pairing if you already know this address. Wi-Fi and Ethernet addresses won’t work.</small></div>
 </section>
 <div id="notice" role="status"></div>
-<div class="actions"><button type="button" id="back" hidden>Back</button><button id="next" type="submit" class="primary">Continue</button></div>
+<div class="actions"><button type="button" id="back" class="ghost" hidden>← Back</button><button id="next" type="submit" class="primary">Continue</button></div>
 </form>
 </div>
+
+<div class="extras">
 <p id="deviceInfo" hidden></p>
 <details id="dashboardGuide" hidden>
 <summary>Add a PS5 status card to your dashboard</summary>
@@ -158,37 +367,52 @@ cards:
 <button id="copyCard" type="button">Copy dashboard YAML</button>
 </details>
 <details hidden id="haInstall"><summary>Use Home Assistant</summary><p>Install PS5 Booter Bridge, then enter the server’s local IP and Booter password in Configuration. Start the app and open its web UI. Both views share your settings.</p><a id="haLink" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter" target="_blank" rel="noopener">Add to Home Assistant ↗</a></details>
-</section>
-<section id="macroPanel" hidden>
-<span class="eyebrow">AFTER POWER ON</span>
-<h1>Boot macro</h1>
-<p>Choose what happens after the boot delay. Each step waits once, then presses the key as many times as you choose.</p>
-<div class="panel">
-<h2>Boot sequence</h2>
-<p id="macroHint" role="status">Loading your saved steps…</p>
-<p>Choose a preset to replace the steps below. Use Undo changes to restore your saved numbers.</p>
-<div id="presets">
-<button id="none">Power only</button><button id="login">Sign in</button>
-<button id="media">Media · App Library</button>
 </div>
+</section>
+
+<section id="macroPanel" hidden>
+<span class="eyebrow">After power on</span>
+<h1>Boot macro</h1>
+<p class="lead">Choose what happens after the boot delay. Each step waits, then presses a key as many times as you choose.</p>
+<div class="panel">
+<p id="macroHint" role="status">Loading your saved steps…</p>
+<div class="sub">
+<h2>Start from a preset</h2>
+<p>A preset replaces the steps below. Undo changes brings back your saved steps.</p>
+<div id="presets">
+<button id="none" type="button">Power only<span>Just turn it on</span></button>
+<button id="login" type="button">Sign in<span>Pick your user</span></button>
+<button id="media" type="button">Media · App Library<span>Open an app</span></button>
+</div>
+</div>
+<div class="sub">
+<h2>Boot delay</h2>
 <div id="bootTiming">
-<label>Boot delay (seconds)<input id="macroDelay" autocomplete="off" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-describedby="timingHelp" disabled></label>
-<button id="defaultDelay">Reset to 20s</button>
+<label>Wait after power on<span class="unit"><input id="macroDelay" autocomplete="off" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-describedby="timingHelp" disabled></span></label>
+<button id="defaultDelay" type="button" class="ghost">Reset to 20s</button>
 </div>
 <p id="timingHelp">Give the PS5 time to reach Welcome. The first step’s wait starts after this delay.</p>
+</div>
+<div class="sub">
+<h2>Steps</h2>
+<p>Booter presses these keys in order. It can’t see the TV, so check where your app sits first.</p>
+<div id="route" aria-hidden="true"></div>
+<div id="summary"></div>
+<ol id="sequence"></ol>
+<div class="tools"><button id="addStep" type="button">+ Add step</button><button id="resetMacro" type="button" class="ghost">Undo changes</button></div>
+</div>
+<div class="savebar"><p id="macroFeedback" role="status"></p><button id="saveMacro" class="primary" type="button" disabled>Save macro</button></div>
+</div>
+<div class="tips">
 <details id="layoutTip"><summary>Tip · Keep your app in the same spot</summary>
 <p>Booter counts button presses. On a compatible jailbroken PS5, <a href="https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders" target="_blank" rel="noopener noreferrer">PS5 Home Screen Manager</a> by lazyboy6791 can reapply a saved tile order when it runs.</p>
 <p>Try putting the app near the start of the Media row. After a full shutdown, check where the cursor lands and count the moves to your app. If you can reach it directly, skip the App Library steps.</p>
 </details>
-<div id="summary"></div>
-<ol id="sequence"></ol>
-<div class="tools"><button id="addStep">+ Add step</button><button id="resetMacro">Undo changes</button></div>
-<p id="macroFeedback" role="status"></p>
-<button id="saveMacro" class="primary" disabled>Save macro</button>
-</div>
 <details><summary>Make a shorter route</summary>
 <p>On your PS5, highlight an app and try Options → Keep in Home if available. Check its position after restarting. Count moves from the highlighted tile and use those directions here. Booter cannot see the screen.</p>
 <p>The Media preset confirms Welcome and the highlighted user with Enter, opens Media and moves right five times to App Library. It opens the library, moves down once and right five times, then confirms twice. Check your layout before running it.</p>
 </details>
+</div>
 </section></main>
+<footer><a href="https://interestingmods.github.io/ps5-booter/#setup" target="_blank" rel="noopener">Setup guide ↗</a><a href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting" target="_blank" rel="noopener">Troubleshooting ↗</a></footer>
 <script src="setup.js"></script></html>
