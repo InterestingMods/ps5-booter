@@ -98,6 +98,12 @@ Set **Boot delay** to the time your PS5 needs to reach Welcome. Start with 20 se
 
 Select **Save macro**. Changes apply the next time Booter starts the console. Check the highlighted user and app order first. Booter can’t see your screen. Try **Options → Keep in Home** on your app if available, then check the position after a restart.
 
+### Keep the route consistent
+
+On a compatible jailbroken PS5, [PS5 Home Screen Manager](https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders) by lazyboy6791 lets you save the order of tiles on the home screen. It reapplies the order when it runs. A cold boot can show recently used apps first, so check the row at the moment your macro starts.
+
+For example, if the app is two places to the right of the highlighted Media tile, replace the App Library steps with **Right ×2 → Enter**. Try opening a different app, then shut down fully and test again. If the starting tile changes, adjust the route.
+
 On a supported Pi with the built-in UART adapter, Booter restores Bluetooth after wake and retries a busy radio before sending keys. If a connection drops during a sequence, Booter stops to avoid repeating presses. The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
 
 ## Troubleshooting

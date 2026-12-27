@@ -56,6 +56,8 @@ With Bridge, the Mosquitto broker app and MQTT integration can give you a **PS5 
 
 Open **Macro**, set your boot delay (20 seconds by default) and start with **Sign in**. The **Media · App Library** preset is the 19-button route I use. You can change each key, wait and repeat count. Check where your app sits first. Booter can’t see the TV.
 
+> **Tip for more reliable macros** — On a compatible jailbroken PS5, [PS5 Home Screen Manager](https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders) by lazyboy6791 can reapply your preferred tile order when it runs. Put the app near the start of the Media row, then test after a full shutdown. The PS5 can still move tiles before the saved order takes effect.
+
 [Try the interactive preview](https://interestingmods.github.io/ps5-booter/#macro) · [Edit the steps](SETUP.md#choose-a-macro)
 
 ## Docker

@@ -71,6 +71,8 @@ The button runs the macro saved on your server. The status updates about every 1
 
 Use **Macro** on the paired Linux server. Start with **Sign in**, then try **Media · App Library**. Check the steps against your own TV before saving. A different tile order will open a different app.
 
+**Tip** — On a compatible jailbroken PS5, [PS5 Home Screen Manager](https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders) by lazyboy6791 can restore a saved home row when it runs. Check the order after a full shutdown before you count the button presses.
+
 ## Something stuck?
 
 - **Can’t connect** — Check you used the Pi’s IP and started the server with `--lan`. Keep port 8765 on a trusted home network. The connection uses HTTP.
