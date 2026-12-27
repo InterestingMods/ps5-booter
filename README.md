@@ -13,7 +13,7 @@ Run Booter on your own Linux server. Open it on your phone and hit **Turn on PS5
 ## What do I need?
 
 - A PS5 and a DualSense that already turns it on.
-- A Raspberry Pi or Linux server near the console. The wake driver supports compatible Broadcom and Cypress Bluetooth Classic adapters on `hci0`.
+- A Raspberry Pi or Linux server near the console. The wake driver supports compatible Broadcom and Cypress Bluetooth Classic adapters on `hci0`. Intel adapters are experimental. [Check yours first](SETUP.md#check-your-adapter).
 - Optional USB data cable if you prefer wired controller detection.
 
 There’s no PSN login, Remote Play session or cable running from your Pi to the PS5.
@@ -32,6 +32,8 @@ cd ps5-booter
 ./install-web --lan --keyboard
 cat ~/.config/ps5-booter/web.env
 ```
+
+On Arch Linux, install the packages with `sudo pacman -S --needed git python python-dbus python-gobject bluez bluez-utils iputils` and run `sudo systemctl enable --now bluetooth`. Then clone and install as above.
 
 Open the address printed in the terminal. Sign in as **booter** using just the text after `BOOTER_PASSWORD=`. Keep it on a trusted home network. The panel uses HTTP.
 

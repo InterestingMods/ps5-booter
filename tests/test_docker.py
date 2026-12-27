@@ -18,6 +18,8 @@ class DockerTests(unittest.TestCase):
         self.assertTrue(docker_radio.detect()['available'])
         run.return_value.stdout = 'addr XX manufacturer 305 class 0\ncurrent settings: ssp'
         self.assertFalse(docker_radio.detect()['available'])
+        run.return_value.stdout = 'addr XX manufacturer 2 class 0\ncurrent settings: powered ssp'
+        self.assertTrue(docker_radio.detect()['available'])
         run.return_value.stdout = 'addr XX manufacturer 1 class 0\ncurrent settings: powered'
         self.assertFalse(docker_radio.detect()['available'])
         run.side_effect = FileNotFoundError()

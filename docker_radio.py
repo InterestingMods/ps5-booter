@@ -18,8 +18,8 @@ def detect():
         return {'available':False,'message':'No accessible Bluetooth adapter on hci0. Check the Linux host.'}
     if 'manufacturer ' not in info:
         return {'available':False,'message':'No Bluetooth adapter found on hci0.'}
-    if info.split('manufacturer ',1)[1].split()[0] not in ('15','305'):
-        return {'available':False,'message':'This Bluetooth chip is unsupported. Use a compatible Broadcom or Cypress adapter.'}
+    if info.split('manufacturer ',1)[1].split()[0] not in ('15','305','2'):
+        return {'available':False,'message':'This Bluetooth chip is unsupported. Use a compatible Broadcom, Cypress or Intel adapter.'}
     if 'powered' not in info.partition('current settings:')[2].split('\n')[0].split():
         return {'available':False,'message':'Turn on Bluetooth on the Linux host and check again.'}
     return {'available':True,'message':'Bluetooth is on. Compatible chip family detected on hci0.'}

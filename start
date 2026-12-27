@@ -14,8 +14,7 @@ case "${1:-}" in
   *) echo 'Usage: ./start [--linux|--desktop|--lan]' >&2; exit 2 ;;
 esac
 if [ "${1:-}" = --lan ]; then
-    command -v hostname >/dev/null
-    BOOTER_LAN=${BOOTER_LAN:-$(hostname -I | tr ' ' '\n' | awk '/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/{print;exit}')}
+    BOOTER_LAN=${BOOTER_LAN:-$( { hostname -I 2>/dev/null || ip -4 -o addr show 2>/dev/null | awk '{sub("/.*", "", $4); print $4}'; } | tr ' ' '\n' | awk '/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/{print;exit}')}
     [ -n "$BOOTER_LAN" ] || { echo 'Set BOOTER_LAN to this host’s private IPv4 address.' >&2; exit 1; }
     umask 077
     if [ ! -s .booter-password ]; then

@@ -1,6 +1,7 @@
 """Single-purpose Linux Bluetooth power worker, started by systemd."""
 import ctypes
 import json
+import os
 import re
 import socket
 import struct
@@ -18,8 +19,15 @@ OCF_RESET      = 0x0003
 OCF_READ_BDADDR = 0x0009
 OCF_CREATE_CONN = 0x0005
 
-OGF_VENDOR       = 0x3F
-OCF_WRITE_BDADDR = 0x01          # Cypress vendor command
+OGF_VENDOR = 0x3F
+# Vendor command that writes the adapter's public address, keyed by the
+# Bluetooth SIG manufacturer ID from HCI Read Local Version Information.
+WRITE_BDADDR = {
+    15: 0x001,    # Broadcom
+    305: 0x001,   # Cypress
+    2: 0x031,     # Intel (same command the kernel's btintel driver uses)
+}
+CHIPS = "Broadcom, Cypress or Intel"
 
 def mac_to_bytes(mac):
     return bytes(int(b, 16) for b in reversed(mac.split(":")))
@@ -86,8 +94,15 @@ def read_bdaddr(sock):
     return bytes_to_mac(address)
 
 
-def set_address(sock, address):
-    command(sock, OGF_VENDOR, OCF_WRITE_BDADDR, mac_to_bytes(address))
+def manufacturer(sock):
+    version = command(sock, 0x04, 0x0001)
+    if len(version) != 8:
+        raise RuntimeError("Invalid adapter version response")
+    return int.from_bytes(version[4:6], "little")
+
+
+def set_address(sock, address, vendor):
+    command(sock, OGF_VENDOR, WRITE_BDADDR[vendor], mac_to_bytes(address))
     time.sleep(.3)
     hci_reset(sock)
     time.sleep(.3)
@@ -122,27 +137,31 @@ def validate_address(value):
     return value
 
 
+def require_idle():
+    links = subprocess.run(["btmgmt","--index","0","con"], input="\n", check=True,
+                           capture_output=True, text=True, timeout=4)
+    if links.stdout.strip():
+        raise RuntimeError("Bluetooth is busy. Disconnect other devices first.")
+
+
 def wake(console, controller):
     validate_address(console)
     validate_address(controller)
     if console == controller:
         raise ValueError("Console and controller addresses must differ.")
-    links = subprocess.run(["btmgmt","--index","0","con"], input="\n", check=True,
-                           capture_output=True, text=True, timeout=4)
-    if links.stdout.strip():
-        raise RuntimeError("Bluetooth is busy. Disconnect other devices first.")
+    require_idle()
     with open_raw_socket() as sock:
-        version = command(sock, 0x04, 0x0001)
-        if len(version) != 8 or int.from_bytes(version[4:6], "little") not in (15,305):
-            raise RuntimeError("Unsupported Bluetooth chip. Use a compatible Broadcom or Cypress adapter.")
+        vendor = manufacturer(sock)
+        if vendor not in WRITE_BDADDR:
+            raise RuntimeError(f"Unsupported Bluetooth chip. Use a compatible {CHIPS} adapter.")
         original = read_bdaddr(sock)
         if original in (console, controller):
             raise RuntimeError("Check the adapter address and restart Bluetooth before retrying.")
         try:
-            set_address(sock, controller)
+            set_address(sock, controller, vendor)
             status, _ = create_connection(sock, console)
         finally:
-            set_address(sock, original)
+            set_address(sock, original, vendor)
         if status is None:
             return "No Bluetooth reply. Check the TV before retrying."
         if status:
@@ -150,7 +169,29 @@ def wake(console, controller):
         return "Wake request accepted."
 
 
+def self_test():
+    """Check that this adapter can change its address. Run as root with nothing connected."""
+    require_idle()
+    with open_raw_socket() as sock:
+        vendor = manufacturer(sock)
+        if vendor not in WRITE_BDADDR:
+            raise RuntimeError(f"Unsupported chip (manufacturer {vendor}). Supported: {CHIPS}.")
+        original = read_bdaddr(sock)
+        temporary = "02:" + ":".join(f"{b:02X}" for b in os.urandom(5))
+        try:
+            set_address(sock, temporary, vendor)
+        finally:
+            set_address(sock, original, vendor)
+        return f"OK. Manufacturer {vendor} changed {original} to {temporary} and back."
+
+
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        try:
+            print(self_test())
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            sys.exit(f"Self-test failed. {error}")
+        return
     try:
         request = json.loads(sys.stdin.buffer.readline(512))
         message = wake(request["console"], request["controller"])

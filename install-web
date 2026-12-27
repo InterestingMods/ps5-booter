@@ -5,6 +5,11 @@ cd "$(dirname "$0")"
 [[ $EUID != 0 ]] || { echo "Run as your Pi user, without sudo." >&2; exit 1; }
 [[ "$PWD" =~ ^/[A-Za-z0-9_./-]+$ ]] || { echo 'Use a directory without spaces.' >&2; exit 1; }
 bind=127.0.0.1
+lan_ip() {
+    # Prefer the address of the default route; hostname -I is missing on some distributions.
+    ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}' | grep . ||
+        hostname -I 2>/dev/null | awk '{print $1}'
+}
 for option in "$@"; do
     case "$option" in
         --lan) bind=0.0.0.0 ;;
@@ -84,7 +89,7 @@ sudo systemctl restart ps5-booter-web
 sleep 1
 sudo systemctl is-active --quiet ps5-booter-web
 if [[ "$bind" == 0.0.0.0 ]]; then
-    echo "Open http://$(hostname -I | awk '{print $1}'):8765 on your trusted LAN. Username is booter."
+    echo "Open http://$(lan_ip):8765 on your trusted LAN. Username is booter."
     echo "To see your local password, run cat ~/.config/ps5-booter/web.env"
 else
     echo 'PS5 Booter is listening on localhost port 8765.'

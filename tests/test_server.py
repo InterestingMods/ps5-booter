@@ -30,6 +30,47 @@ class Server(unittest.TestCase):
                 radio.wake(CONSOLE,PAD)
             self.assertEqual([c.args[1] for c in write.call_args_list],[PAD, LOCAL])
 
+    def test_vendor_write_command(self):
+        sock = object()
+        for vendor, ocf in ((15, 0x001), (305, 0x001), (2, 0x031)):
+            with patch.object(radio,'command') as command, \
+                 patch.object(radio,'read_bdaddr',return_value=PAD), \
+                 patch.object(radio.time,'sleep'):
+                radio.set_address(sock, PAD, vendor)
+                self.assertEqual(command.call_args_list[0].args, (sock, 0x3F, ocf, radio.mac_to_bytes(PAD)))
+                self.assertEqual(command.call_args_list[1].args, (sock, 0x03, radio.OCF_RESET))
+
+    def test_unsupported_chip(self):
+        with patch.object(radio.subprocess,'run',return_value=Mock(stdout='')), \
+             patch.object(radio,'open_raw_socket'), \
+             patch.object(radio,'command',return_value=bytes.fromhex('097e01090a001961')), \
+             patch.object(radio,'set_address') as write:
+            with self.assertRaisesRegex(RuntimeError,'Intel'):
+                radio.wake(CONSOLE,PAD)
+            write.assert_not_called()
+
+    def test_intel_wake_restores_address(self):
+        with patch.object(radio.subprocess,'run',return_value=Mock(stdout='')), \
+             patch.object(radio,'open_raw_socket'), \
+             patch.object(radio,'command',return_value=bytes.fromhex('0a0001080200aaaa')), \
+             patch.object(radio,'read_bdaddr',return_value=LOCAL), \
+             patch.object(radio,'create_connection',return_value=(0,None)), \
+             patch.object(radio,'set_address') as write:
+            self.assertEqual(radio.wake(CONSOLE,PAD),'Wake request accepted.')
+            self.assertEqual([c.args[1:] for c in write.call_args_list],[(PAD,2),(LOCAL,2)])
+
+    def test_self_test_restores_address(self):
+        with patch.object(radio,'require_idle'), \
+             patch.object(radio,'open_raw_socket'), \
+             patch.object(radio,'command',return_value=bytes.fromhex('0a0001080200aaaa')), \
+             patch.object(radio,'read_bdaddr',return_value=LOCAL), \
+             patch.object(radio,'set_address') as write:
+            self.assertTrue(radio.self_test().startswith('OK. Manufacturer 2'))
+            temporary, restored = [c.args[1:] for c in write.call_args_list]
+            self.assertNotEqual(temporary[0], LOCAL)
+            self.assertEqual(restored, (LOCAL, 2))
+            radio.validate_address(temporary[0])
+
     def test_ha_proxy(self):
         req = Mock(command='POST',path='/check',client_address=('172.30.32.2',8000),
                    headers={'Content-Type':'application/json','Content-Length':'2'},

@@ -10,7 +10,11 @@ if [[ -S /run/pi-gamepad/control ]]; then
     bluetoothctl show | grep -q 'Alias: Pi Navigation Keys' || { echo 'Select keyboard mode first.' >&2; exit 1; }
 else
     [[ ${1:-} == --dedicated ]] || { echo 'Use ./install-web --keyboard on a dedicated Bluetooth host.' >&2; exit 1; }
-    [[ -x /usr/libexec/bluetooth/bluetoothd ]] || { echo 'Unsupported BlueZ service layout.' >&2; exit 1; }
+    bluetoothd=
+    for candidate in /usr/libexec/bluetooth/bluetoothd /usr/lib/bluetooth/bluetoothd; do
+        [[ -x $candidate ]] && { bluetoothd=$candidate; break; }
+    done
+    [[ -n $bluetoothd ]] || { echo 'Unsupported BlueZ service layout.' >&2; exit 1; }
     # Keep the dedicated keyboard's bonds separate from the normal BlueZ profile.
     sudo install -d -m700 /var/lib/ps5-booter-keyboard
     sudo install -D -m644 /dev/stdin /etc/ps5-booter/keyboard.conf <<'EOF'
@@ -24,10 +28,10 @@ PairableTimeout = 120
 [Policy]
 AutoEnable = true
 EOF
-    sudo install -D -m644 /dev/stdin /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf <<'EOF'
+    sudo install -D -m644 /dev/stdin /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf <<EOF
 [Service]
 ExecStart=
-ExecStart=/usr/libexec/bluetooth/bluetoothd --configfile=/etc/ps5-booter/keyboard.conf --noplugin=input,avrcp,a2dp,sap
+ExecStart=$bluetoothd --configfile=/etc/ps5-booter/keyboard.conf --noplugin=input,avrcp,a2dp,sap
 BindPaths=/var/lib/ps5-booter-keyboard:/var/lib/bluetooth
 ReadWritePaths=/var/lib/ps5-booter-keyboard
 EOF

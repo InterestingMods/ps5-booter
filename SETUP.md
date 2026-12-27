@@ -6,7 +6,19 @@ You only need to do this once per console and controller. Keep the PS5 on during
 
 The Bluetooth server is the Linux machine near the PS5. The web page can be on your phone, laptop or Home Assistant dashboard.
 
-Follow the [installation steps](README.md#setup) on a dedicated Raspberry Pi or Linux host. The installer uses systemd and expects Debian’s BlueZ layout. Keep the project directory in place after installation. The server uses the first Bluetooth adapter, `hci0`. A spare dongle alone won’t isolate other devices from the system-wide BlueZ settings.
+Follow the [installation steps](README.md#setup) on a dedicated Raspberry Pi or Linux host. The installer uses systemd and supports the Debian and Arch BlueZ layouts. Keep the project directory in place after installation. The server uses the first Bluetooth adapter, `hci0`. A spare dongle alone won’t isolate other devices from the system-wide BlueZ settings.
+
+### Check your adapter
+
+Booter wakes the PS5 by briefly giving the adapter your controller’s Bluetooth address. That needs a chip-specific command. Broadcom and Cypress adapters, including the Raspberry Pi’s, are supported. Intel adapters are experimental.
+
+Disconnect any Bluetooth devices on the machine, then run this from the project folder. It changes the address to a random one, reads it back and restores the original. It doesn’t contact your PS5 or controller.
+
+```sh
+sudo python3 -I -B server_wake.py --self-test
+```
+
+`OK` means the wake driver can use this adapter. If Bluetooth misbehaves afterwards, run `sudo systemctl restart bluetooth`. Please report Intel results, good or bad, in an [issue](https://github.com/InterestingMods/ps5-booter/issues) with the adapter model.
 
 ### Docker
 
@@ -115,6 +127,7 @@ On a supported Pi with the built-in UART adapter, Booter restores Bluetooth afte
 | No keyboard on the TV | Check that Bluetooth is on and no other pairing window is open. Reopen Bluetooth Accessories and start pairing again. |
 | Code expired | Cancel and restart pairing. Use the new code from the TV. Don’t remove the DualSense pairing. |
 | Already paired with another console | Choose **Edit setup**, clear the PS5 Bluetooth address and use **Show pairing steps** for the new console. |
+| Unsupported Bluetooth chip | The wake driver needs a Broadcom, Cypress or Intel adapter on `hci0`. Run the [adapter check](#check-your-adapter). |
 | Wake failed | Check the controller is off, the adapter is free and both addresses are Bluetooth addresses. Check `journalctl -u ps5-booter-web` on the server. |
 | Home Assistant can’t connect | Check the server runs with `--lan`, the two hosts can reach each other on port 8765 and the password matches. |
 
