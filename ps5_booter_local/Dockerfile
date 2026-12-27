@@ -3,8 +3,8 @@ WORKDIR /opt/booter
 RUN apt-get update && apt-get install -y --no-install-recommends bluez \
     && rm -rf /var/lib/apt/lists/* && install -d /ipc
 # Supervisor builds only this subdirectory. Verify the shared source before using it.
-ADD https://codeload.github.com/InterestingMods/ps5-booter/tar.gz/94daf94a4a90108ebf5c7a3a16ce0abfb390dce3 /tmp/booter.tar.gz
-RUN echo "2718d57a026a63277e2925c3f7936a1bf929e67d9a3603b2ef1faff4cdb0a1db  /tmp/booter.tar.gz" | sha256sum -c - \
+ADD https://codeload.github.com/InterestingMods/ps5-booter/tar.gz/1bfc3e95050e7014643f38347675699b57d53b0e /tmp/booter.tar.gz
+RUN echo "77be78e2d44505a603c8c78e9ee634a2920de3596810b94709f30f256cecaebc  /tmp/booter.tar.gz" | sha256sum -c - \
     && tar xzf /tmp/booter.tar.gz --strip-components=1 --no-same-owner \
     && rm /tmp/booter.tar.gz
 COPY local.py .

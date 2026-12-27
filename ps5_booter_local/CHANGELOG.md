@@ -1,3 +1,7 @@
+## 0.1.5
+
+- New look for the web UI: a large power button with live status, a clearer setup wizard and a macro editor with a key preview. Follows your light or dark theme. Local still supports power only.
+
 ## 0.1.4
 
 - Refresh the boot timer and macro values after saving or reopening the editor. Local still supports power only.
