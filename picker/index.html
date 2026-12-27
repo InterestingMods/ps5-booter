@@ -75,7 +75,7 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <section class="step">
 <h2>Find your console</h2>
 <p>On your PS5, go to <strong>Settings → Network → Connection Status → View Connection Status</strong>. Enter the IPv4 address shown there.</p>
-<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay in seconds<input id="delay" required type="number" value="20" min="1" max="180"></label></div>
+<div class="grid"><label>PS5 IPv4 address<input id="ip" required placeholder="192.168.1.50" autocomplete="off" inputmode="decimal"></label><label>Boot delay in seconds<input id="delay" autocomplete="off" required type="number" value="20" min="1" max="180"></label></div>
 <button id="check" type="button">Test connection</button>
 <div id="details" aria-live="polite"></div>
 </section>
@@ -164,14 +164,15 @@ cards:
 <h1>Boot macro</h1>
 <p>Choose what happens after the boot delay. Each step waits once, then presses the key as many times as you choose.</p>
 <div class="panel">
-<h2>Start with a preset</h2>
+<h2>Boot sequence</h2>
 <p id="macroHint" role="status">Loading your saved steps…</p>
+<p>Choose a preset to replace the steps below. Use Undo changes to restore your saved numbers.</p>
 <div id="presets">
 <button id="none">Power only</button><button id="login">Sign in</button>
 <button id="media">Media · App Library</button>
 </div>
 <div id="bootTiming">
-<label>Boot delay (seconds)<input id="macroDelay" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-describedby="timingHelp" disabled></label>
+<label>Boot delay (seconds)<input id="macroDelay" autocomplete="off" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-describedby="timingHelp" disabled></label>
 <button id="defaultDelay">Reset to 20s</button>
 </div>
 <p id="timingHelp">Give the PS5 time to reach Welcome. The first step’s wait starts after this delay.</p>
@@ -183,7 +184,7 @@ cards:
 <ol id="sequence"></ol>
 <div class="tools"><button id="addStep">+ Add step</button><button id="resetMacro">Undo changes</button></div>
 <p id="macroFeedback" role="status"></p>
-<button id="saveMacro" class="primary">Save macro</button>
+<button id="saveMacro" class="primary" disabled>Save macro</button>
 </div>
 <details><summary>Make a shorter route</summary>
 <p>On your PS5, highlight an app and try Options → Keep in Home if available. Check its position after restarting. Count moves from the highlighted tile and use those directions here. Booter cannot see the screen.</p>

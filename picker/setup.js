@@ -9,7 +9,7 @@ const addressOK = value => /^([A-F0-9]{2}:){5}[A-F0-9]{2}$/.test(value) &&
   !['00:00:00:00:00:00','FF:FF:FF:FF:FF:FF'].includes(value)
 
 async function api(path, body) {
-  const response = await fetch(path, body === undefined ? {} : {
+  const response = await fetch(path, body === undefined ? {cache:'no-store'} : {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
   })
   if (response.status === 409) throw Error('Finish the Bluetooth scan, pairing or running macro first.')
@@ -96,9 +96,10 @@ q('#copyCard').onclick=async()=>{
   }
 }
 function displaySaved(data) {
+  const editingDelay=draft && q('#macroDelay').valueAsNumber!==saved.delay
   saved=data
   if (draft) {
-    q('#macroDelay').value=saved.delay
+    if (!editingDelay) q('#macroDelay').value=saved.delay
     summary()
   }
   q('#savedIp').textContent=data.ip+' · '+data.delay+' second boot delay'
@@ -387,7 +388,7 @@ q('#sendPin').onclick=()=>{
   pair('code',{code})
 }
 q('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q('#sendPin').click()}}
-init().catch(err=>notice.textContent=err.message)
+const initialized=init().catch(err=>notice.textContent=err.message)
 
 let original, preset, draft
 const names = {enter:'Enter / X',up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right',escape:'Esc / Back',pause:'Pause / PS'}
@@ -399,25 +400,50 @@ function showMacro(open) {
 }
 showMacro(false)
 q('#setupTab').onclick=()=>{ showMacro(false); refreshPower() }
-q('#macroTab').onclick=async()=>{
-  showMacro(true)
-  if (draft) return
-  q("#macroPanel .panel").querySelectorAll("button").forEach(b=>b.disabled=true)
+let macroBusy=false
+function sameSteps(a,b) {
+  return a.length===b.length && a.every((s,i)=>
+    s.key===b[i].key && s.wait===b[i].wait && s.count===b[i].count)
+}
+function macroDirty() {
+  return draft && (!sameSteps(draft,original) || q('#macroDelay').valueAsNumber!==saved.delay)
+}
+function setMacroBusy(value) {
+  macroBusy=value
+  q('#macroPanel .panel').inert=value
+  q('#setupTab').disabled=value
+}
+async function readMacro() {
+  const [data,config]=await Promise.all([api('macro'),api('setup')])
+  const editingSetup=!q('#wizard').hidden && q('#delay').valueAsNumber!==saved.delay
+  saved=config
+  if (!editingSetup) q('#delay').value=config.delay
+  q('#savedIp').textContent=config.ip+' · '+config.delay+' second boot delay'
+  q('#macroDelay').value=config.delay
+  q('#macroDelay').disabled=false
+  original=data.steps
+  preset=data.preset
+  q('#macroHint').textContent=data.supported?
+    'Your keyboard is ready. Saving changes the next boot.':
+    'You can save steps here. Running them needs a paired Linux keyboard server. This setup currently supports power only.'
+  loadSteps(original)
+}
+async function openMacro() {
+  if (macroBusy || macroDirty()) return
+  setMacroBusy(true)
   try {
-    const data=await api('macro')
-    q("#macroPanel .panel").querySelectorAll("button").forEach(b=>b.disabled=false)
-    q('#macroDelay').value=saved.delay
-    q('#macroDelay').disabled=false
-    original=data.steps
-    preset=data.preset
-    q('#macroHint').textContent=data.supported?
-      'Your keyboard is ready. Saving changes the next boot.':
-      'You can save steps here. Running them needs a paired Linux keyboard server. This setup currently supports power only.'
-    loadSteps(original)
+    await initialized
+    await readMacro()
   } catch {
-    q('#macroHint').textContent='Update your Bluetooth server to use macros.'
+    q('#macroHint').textContent='Could not refresh the saved macro. Check your server and reopen Macro.'
+  } finally {
+    setMacroBusy(false)
   }
 }
+q('#macroTab').onclick=()=>{showMacro(true);openMacro()}
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden && !q('#macroPanel').hidden) openMacro()
+})
 q('#macroDelay').oninput=summary
 q('#defaultDelay').onclick=()=>{
   q('#macroDelay').value=20
@@ -431,10 +457,9 @@ function summary() {
   const valid=total<=80 && waits<=180 && draft.every(s=>Number.isInteger(s.count) && s.count>=1 && s.count<=20 && Number.isInteger(s.wait) && s.wait>=0 && s.wait<=60)
   q('#summary').textContent=!delayOK?'Enter a whole number from 1 to 180 seconds.':!valid?'Use 1–20 presses and 0–60 seconds per step. Limit the full macro to 80 presses and 180 seconds of waits.':
     total?total+' presses · '+waits+'s of waits after the '+delay+'s boot delay':'Power only · No keys will be sent.'
-  const same=steps=>JSON.stringify(draft)===JSON.stringify(steps)
   for (const [id,steps] of [['none',[]],['login',preset.slice(0,2)],['media',preset]])
-    q('#'+id).setAttribute('aria-pressed',String(same(steps)))
-  const unchanged=same(original) && delay===saved.delay
+    q('#'+id).setAttribute('aria-pressed',String(sameSteps(draft,steps)))
+  const unchanged=!macroDirty()
   q('#saveMacro').disabled=!delayOK||!valid||unchanged
   q('#resetMacro').disabled=unchanged
   q('#addStep').disabled=draft.length>=32
@@ -446,7 +471,7 @@ function loadSteps(steps) {
   list.replaceChildren()
   draft.forEach((step,i)=>{
     const row=document.createElement('li')
-    row.innerHTML='<small></small><label>Key<select></select></label><label>Wait (s)<input type="number" min="0" max="60"></label><label>Presses<input type="number" min="1" max="20"></label><div class="stepButtons"></div>'
+    row.innerHTML='<small></small><label>Key<select></select></label><label>Wait (s)<input type="number" autocomplete="off" min="0" max="60"></label><label>Presses<input type="number" autocomplete="off" min="1" max="20"></label><div class="stepButtons"></div>'
     row.querySelector('small').textContent=i+1
     const select=row.querySelector('select')
     for (const [key,name] of Object.entries(names)) select.add(new Option(name,key))
@@ -485,22 +510,27 @@ q('#addStep').onclick=()=>{
   q('#sequence li:last-child select').focus()
 }
 q('#saveMacro').onclick=async()=>{
+  if (macroBusy || !draft) return
   const steps=draft.map(step=>({...step}))
-  q('#saveMacro').disabled=true
+  const delay=q('#macroDelay').valueAsNumber
+  setMacroBusy(true)
+  q('#macroFeedback').textContent='Saving…'
+  let written=false
   try {
-    const delay=q('#macroDelay').valueAsNumber
-    if (delay!==saved.delay) {
-      const config=await api('macro',{steps,delay})
-      saved=config
-      q('#delay').value=config.delay
-      if (!q('#ready').hidden) q('#savedIp').textContent=config.ip+' · '+config.delay+' second boot delay'
-    } else {
-      await api('macro',steps)
-    }
-    original=steps
-    summary()
+    await api('macro',delay===saved.delay ? steps : {steps,delay})
+    written=true
+    await readMacro()
+    if (!sameSteps(original,steps) || saved.delay!==delay)
+      q('#macroFeedback').textContent='The server has different values. Review the latest settings above.'
   } catch(err) {
-    q('#macroFeedback').textContent=err.message
-    q('#saveMacro').disabled=false
+    if (written) {
+      original=steps
+      saved.delay=delay
+      q('#delay').value=delay
+      summary()
+    }
+    q('#macroFeedback').textContent=written?'Could not verify the save. Reopen Macro to check.':err.message
+  } finally {
+    setMacroBusy(false)
   }
 }
