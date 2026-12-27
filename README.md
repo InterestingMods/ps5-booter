@@ -14,7 +14,7 @@ Run Booter on your own Linux server. Open it on your phone and hit **Turn on PS5
 
 - A PS5 and a DualSense that already turns it on.
 - A Raspberry Pi or Linux server near the console. The wake driver supports compatible Broadcom and Cypress Bluetooth Classic adapters on `hci0`.
-- A USB data cable to read the controller address once. Unplug it after setup.
+- Optional USB data cable if you prefer wired controller detection.
 
 There’s no PSN login, Remote Play session or cable running from your Pi to the PS5.
 
@@ -36,7 +36,7 @@ cat ~/.config/ps5-booter/web.env
 Open the address printed in the terminal. Sign in as **booter** using just the text after `BOOTER_PASSWORD=`. Keep it on a trusted home network. The panel uses HTTP.
 
 1. **Console** — Enter your PS5’s local IP. Leave the timer at 20 seconds.
-2. **Controller** — Plug your DualSense into the Pi. Click **Find USB controller**, then unplug it.
+2. **Controller** — Unplug your DualSense and hold PS until its lights go out. Hold Create + PS until the light bar flashes. Choose **Scan via Bluetooth** and select the controller. USB and manual entry also work.
 3. **Keyboard** — Open Bluetooth Accessories on the PS5. Start pairing in Booter and select the keyboard on the TV. If a code appears, type it into Booter. Save.
 
 Shut down your PS5. Once the light goes dark, leave the controller off and tap **Turn on PS5**.

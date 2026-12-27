@@ -51,9 +51,20 @@ Leave the boot delay at 20 seconds for your first test. The network check uses d
 
 ## 2. Controller
 
-Use a DualSense that already turns on this PS5. Connect it to the Bluetooth server with a USB **data** cable. In Home Assistant you can also try the Home Assistant host’s USB port.
+Use a DualSense that already turns on this PS5.
 
-Select **Find USB controller**. If several are attached, choose yours. Check that the Bluetooth address appears, then unplug the controller. Booter reads the address reported by Linux. It doesn’t write a new Bluetooth pairing to your controller.
+**Bluetooth on a Pi or Linux server**
+
+1. Unplug the controller. Hold PS until its lights go out.
+2. Hold Create (left of the touchpad) and PS together until the light bar flashes.
+3. Choose **Scan via Bluetooth**. Select your controller from the list. Some models appear as **Wireless Controller**. If several appear, turn the others off and scan again.
+4. Hold PS until the lights go out, then press PS to reconnect to the console. Continue to Keyboard.
+
+Booter scans for up to 18 seconds without pairing or connecting to the controller. You can stop the scan at any time. Bridge uses your Pi’s adapter. Native Docker and Home Assistant Local support USB and manual entry.
+
+**USB alternative**
+
+Choose **Use a USB cable instead**. Connect the DualSense to the Bluetooth server with a USB data cable and choose **Find USB controller**. In Home Assistant you can also try the host’s USB port. Check the address and unplug the controller.
 
 If you type the address yourself, use six pairs of hexadecimal digits separated by colons. The controller and console have different addresses.
 
