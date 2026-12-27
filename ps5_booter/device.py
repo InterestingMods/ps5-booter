@@ -69,6 +69,7 @@ def session(settings, power, wake):
     try:
         if not connected.wait(10):
             raise OSError('Broker unavailable')
+        fast_until = 0
         while client.is_connected():
             try:
                 value = power()
@@ -80,11 +81,12 @@ def session(settings, power, wake):
                 status = 'MQTT connected. Finish console setup and check the server connection.'
             client.publish(AVAILABILITY, 'online' if available else 'offline', retain=True, qos=1)
             try:
-                commands.get(timeout=30)
+                commands.get(timeout=5 if time.monotonic()<fast_until else 15)
             except queue.Empty:
                 continue
             if available and client.is_connected():
                 print('PS5 Booter:', wake())
+                fast_until = time.monotonic() + 60
     finally:
         if client.is_connected():
             client.publish(AVAILABILITY, 'offline', retain=True, qos=1).wait_for_publish(2)

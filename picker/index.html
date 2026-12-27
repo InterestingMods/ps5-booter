@@ -45,6 +45,11 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 #bootTiming input{width:82px;margin:0 0 0 8px;padding:10px}
 #bootTiming button{color:#2946ca;padding:8px 10px;font-size:13px}
 #timingHelp{font-size:14px;margin:0}
+#consolePower{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:20px;background:#eff3fa;color:#41516b;font-weight:700;font-size:14px;margin-bottom:18px}
+#consolePower:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+#consolePower[data-mode="on"]{color:#067253;background:#e1faed}
+#consolePower[data-mode="rest"]{color:#925008;background:#fff2d8}
+#cardYaml{width:100%;font:13px/1.6 monospace;border:1px solid #ced6e5;border-radius:10px;background:#f5f7fb;color:#172344;margin:0 0 10px;padding:12px}
 </style>
 <header><nav><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3455ee"/><path d="M20 8v12m-7-7a11 11 0 1 0 14 0" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>PS5 Booter</div><div class="tabs"><button id="setupTab">Setup</button><button id="macroTab">Macro</button></div></nav></header>
 <main><section id="setupPanel">
@@ -53,7 +58,8 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
   <span class="eyebrow">SAVED CONSOLE</span>
   <h1>PlayStation 5</h1>
   <p id="savedIp"></p>
-  <button class="primary" id="wake" type="button">Turn on PS5</button>
+  <div><span role="status" id="consolePower">Checking console…</span></div>
+  <button class="primary" id="wake" type="button" disabled>Turn on PS5</button>
   <button id="editSetup" type="button">Edit setup</button>
   <p id="powerResult" role="status"></p>
 </div>
@@ -120,6 +126,37 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 </form>
 </div>
 <p id="deviceInfo" hidden></p>
+<details id="dashboardGuide" hidden>
+<summary>Add a PS5 status card to your dashboard</summary>
+<p>With MQTT set up, edit your dashboard and choose <strong>Add card → Manual</strong>. Paste this YAML and save. The power button hides when your console is on.</p>
+<p>If you renamed the entities, replace their IDs with the ones shown under Settings → Devices &amp; services → MQTT → PS5 Booter.</p>
+<textarea readonly id="cardYaml" aria-label="Home Assistant dashboard YAML" rows="7">type: vertical-stack
+cards:
+  - type: tile
+    entity: sensor.ps5_booter_console_status
+    name: PlayStation 5
+    icon: mdi:controller
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.ps5_booter_console_status
+        state:
+          - standby
+          - off or unreachable
+          - reachable
+    card:
+      type: button
+      name: Turn on PS5
+      icon: mdi:power
+      entity: button.ps5_booter_turn_on
+      show_state: false
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.ps5_booter_turn_on</textarea>
+<button id="copyCard" type="button">Copy dashboard YAML</button>
+</details>
 <details hidden id="haInstall"><summary>Use Home Assistant</summary><p>Install PS5 Booter Bridge, then enter the server’s local IP and Booter password in Configuration. Start the app and open its web UI. Both views share your settings.</p><a id="haLink" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter" target="_blank" rel="noopener">Add to Home Assistant ↗</a></details>
 </section>
 <section id="macroPanel" hidden>

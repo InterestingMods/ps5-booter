@@ -54,6 +54,47 @@ function showStep(index) {
   if (step===2) refreshKeyboard().catch(err=>q('#bond').textContent=err.message)
 }
 
+let powerPoll, powerVersion=0, radioReady=true, waking=false, powerState=''
+function syncPowerButton() {
+  const alreadyOn=powerState==='on'||powerState==='connected via Bluetooth'
+  q('#wake').hidden=alreadyOn && !waking
+  q('#wake').disabled=waking || !radioReady || !powerState || alreadyOn
+}
+async function refreshPower() {
+  clearTimeout(powerPoll)
+  const version=++powerVersion
+  if (document.hidden || q('#ready').hidden || q('#setupPanel').hidden) return
+  let result
+  try { result=(await api('power')).power }
+  catch { result='unavailable' }
+  if (version!==powerVersion) return
+  powerState=result
+  const label=q('#consolePower')
+  const states={
+    'on':['On','on'],
+    'standby':['Rest mode','rest'],
+    'connected via Bluetooth':['Connected via Bluetooth','on'],
+    'off or unreachable':['Off or unreachable',''],
+    'reachable':['Responds to ping · power unconfirmed','']
+  }
+  const [text,mode]=states[result]||['Status unavailable','']
+  label.textContent=text
+  label.dataset.mode=mode
+  syncPowerButton()
+  powerPoll=setTimeout(refreshPower,waking?5000:15000)
+}
+document.addEventListener('visibilitychange',refreshPower)
+q('#copyCard').onclick=async()=>{
+  const yaml=q('#cardYaml')
+  try {
+    await navigator.clipboard.writeText(yaml.value)
+    q('#copyCard').textContent='Copied'
+  } catch {
+    yaml.focus()
+    yaml.select()
+    q('#copyCard').textContent='Selected · use Copy'
+  }
+}
 function displaySaved(data) {
   saved=data
   if (draft) {
@@ -63,19 +104,21 @@ function displaySaved(data) {
   q('#savedIp').textContent=data.ip+' · '+data.delay+' second boot delay'
   q('#ready').hidden=false
   q('#wizard').hidden=true
+  refreshPower()
 }
 
 let nativeRadio = false
 async function platform() {
   const info = await api('runtime')
   q('#haInstall').hidden=!!info.homeAssistant || window.self!==window.top || location.pathname.includes('hassio_ingress')
-  if (info.mqtt) { q('#deviceInfo').hidden=false; q('#deviceInfo').textContent=info.mqtt }
+  if (info.mqtt) { q('#dashboardGuide').hidden=false; q('#deviceInfo').hidden=false; q('#deviceInfo').textContent=info.mqtt }
   if (!info.native && !info.desktop) return
   nativeRadio = info.native
   if (nativeRadio) {
     q('#radioInfo').textContent=info.message
     q('#runtimeAction').onclick=()=>platform().catch(err=>notice.textContent=err.message)
-    q('#wake').disabled=!info.available
+    radioReady=info.available
+    syncPowerButton()
     q('#steps button:last-child').innerHTML='<b>3</b> Address'
     q('#haInstall').hidden=true
     q('#btGuide').hidden=true
@@ -132,12 +175,15 @@ q('#check').onclick=async()=>{
   finally { q('#check').disabled=false }
 }
 q('#wake').onclick=async()=>{
-  q('#wake').disabled=q('#editSetup').disabled=true
+  waking=true
+  syncPowerButton()
+  q('#editSetup').disabled=true
   const out=q('#powerResult')
   out.textContent='Sending wake request…'
   try {
     const result=await api('wake',saved)
     out.textContent=result.message
+    refreshPower()
     if (result.running) {
       for (let i=0;i<270;i++) {
         await new Promise(done=>setTimeout(done,2000))
@@ -153,7 +199,7 @@ q('#wake').onclick=async()=>{
       out.textContent='Boot timer finished. Check the TV.'
     }
   } catch(err) { out.textContent=err.message }
-  finally { q('#wake').disabled=q('#editSetup').disabled=false }
+  finally { waking=false; q('#editSetup').disabled=false; syncPowerButton(); refreshPower() }
 }
 
 function choice(parent,label,action) {
@@ -352,7 +398,7 @@ function showMacro(open) {
   q('#macroTab').classList.toggle('active',open)
 }
 showMacro(false)
-q('#setupTab').onclick=()=>showMacro(false)
+q('#setupTab').onclick=()=>{ showMacro(false); refreshPower() }
 q('#macroTab').onclick=async()=>{
   showMacro(true)
   if (draft) return

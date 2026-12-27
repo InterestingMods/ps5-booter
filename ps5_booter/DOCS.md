@@ -25,11 +25,47 @@ Already have the **Mosquitto broker** app and **MQTT** integration? Bridge shoul
 
 1. Open **Settings → Devices & services → MQTT → Devices**.
 2. Choose **PS5 Booter**. Look for **Turn on** and **Console status**.
-3. Edit your dashboard, choose **Add card → By entity** and select those two entities.
+3. Open the Bridge web UI. Select **Add a PS5 status card to your dashboard** and copy the YAML. On your dashboard, choose **Edit → Add card → Manual**, paste it and save.
+
+The **Turn on** button records its last press. It may say **Unknown** until you press it in Home Assistant. Use **Console status** for the actual reading. The card below hides the wake button when your console is on. Leave dashboard edit mode to see the condition take effect.
+
+<details><summary>Dashboard YAML</summary>
+
+Replace the example entity IDs if yours differ.
+
+```yaml
+type: vertical-stack
+cards:
+  - type: tile
+    entity: sensor.ps5_booter_console_status
+    name: PlayStation 5
+    icon: mdi:controller
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: sensor.ps5_booter_console_status
+        state:
+          - standby
+          - off or unreachable
+          - reachable
+    card:
+      type: button
+      name: Turn on PS5
+      icon: mdi:power
+      entity: button.ps5_booter_turn_on
+      show_state: false
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.ps5_booter_turn_on
+```
+
+</details>
 
 If MQTT is new to you, install and start **Mosquitto broker** in the Home Assistant app store. Then go to **Settings → Devices & services** and configure the discovered MQTT integration. Bridge picks up the broker automatically. No extra password goes in the card.
 
-The button runs the macro saved on your server. The status updates about every 30 seconds. An unreachable console may be off or disconnected. Booter cannot shut it down.
+The button runs the macro saved on your server. The status updates about every 15 seconds. An unreachable console may be off or disconnected. Booter cannot shut it down.
 
 ## Want to open an app too?
 

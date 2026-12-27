@@ -1,3 +1,8 @@
+## 0.4.1
+
+- Refresh console status every 15 seconds and more frequently after an MQTT wake.
+- Added a dashboard card example that hides the button when your PS5 is on. Update the Linux server for live status and the copy button in the web UI.
+
 ## 0.4.0
 
 - Add a dashboard button and console status through MQTT discovery.
