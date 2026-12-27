@@ -182,7 +182,16 @@ def self_test():
             set_address(sock, temporary, vendor)
         finally:
             set_address(sock, original, vendor)
-        return f"OK. Manufacturer {vendor} changed {original} to {temporary} and back."
+    # Let the kernel re-initialise the adapter, then confirm it kept its own address.
+    for state in ("off", "on"):
+        subprocess.run(["btmgmt","--index","0","power",state], input="\n", check=True,
+                       capture_output=True, text=True, timeout=10)
+    time.sleep(1)
+    with open_raw_socket() as sock:
+        after = read_bdaddr(sock)
+    if after != original:
+        raise RuntimeError(f"Adapter reports {after} instead of {original}. Shut the computer down fully to reset it.")
+    return f"OK. Manufacturer {vendor} changed {original} to {temporary} and back. Bluetooth restarted with {after}."
 
 
 def main():

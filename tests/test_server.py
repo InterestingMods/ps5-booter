@@ -61,6 +61,8 @@ class Server(unittest.TestCase):
 
     def test_self_test_restores_address(self):
         with patch.object(radio,'require_idle'), \
+             patch.object(radio.subprocess,'run') as run, \
+             patch.object(radio.time,'sleep'), \
              patch.object(radio,'open_raw_socket'), \
              patch.object(radio,'command',return_value=bytes.fromhex('0a0001080200aaaa')), \
              patch.object(radio,'read_bdaddr',return_value=LOCAL), \
@@ -70,6 +72,7 @@ class Server(unittest.TestCase):
             self.assertNotEqual(temporary[0], LOCAL)
             self.assertEqual(restored, (LOCAL, 2))
             radio.validate_address(temporary[0])
+            self.assertEqual([c.args[0][-1] for c in run.call_args_list], ['off','on'])
 
     def test_ha_proxy(self):
         req = Mock(command='POST',path='/check',client_address=('172.30.32.2',8000),

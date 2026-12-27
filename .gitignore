@@ -31,3 +31,5 @@ __pycache__/
 !/macros.py
 !/recover-keyboard
 !/controller_scan.py
+!/tools/
+!/TESTING-INTEL.md
