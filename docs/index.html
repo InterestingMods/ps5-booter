@@ -8,110 +8,57 @@
 <meta property="og:description" content="Turn on your PS5 from your phone or Home Assistant with a Raspberry Pi and Bluetooth.">
 <meta property="og:image" content="https://interestingmods.github.io/ps5-booter/header.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#060a17">
-<link rel="icon" href="mark.svg"><link rel="preload" href="manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script defer src="site.js"></script>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=8f32a0f">
+<script defer src="site.js?v=8f32a0f"></script>
 </head>
 <body>
-<a class="skip" href="#setup">Skip to setup</a>
-<header><nav class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="">PS5 Booter</a>
-<div class="navlinks"><a href="#how">How it works</a><a href="#setup">Setup</a><a href="#macro">Macros</a><a href="#faq">FAQ</a></div>
-<a class="pill" href="https://github.com/InterestingMods/ps5-booter"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a></nav></header>
-
+<header><nav><a class="brand" href="#top"><img src="mark.svg" alt="">PS5 Booter</a>
+<div><a href="#setup">Setup</a><a href="#macro">Macros</a><a href="#faq">FAQ</a></div>
+<a class="github" href="https://github.com/InterestingMods/ps5-booter">GitHub ↗</a></nav></header>
 <main id="top">
 <section class="hero">
 <div class="wrap split">
 <div class="copy">
-<span class="tag"><i></i>Self-hosted · Bluetooth · Free</span>
+<span class="tag"><i></i>Self-hosted · Bluetooth</span>
 <h1>Cold boot your PS5.<br><em>Auto-launch an app.</em></h1>
-<p>A Raspberry Pi near your TV turns your PS5 on from fully off, signs you in and opens an app. One tap from your phone or Home Assistant.</p>
-<div class="links"><a class="btn primary" href="#setup">Get started <span aria-hidden="true">↓</span></a><a class="btn ghost" id="haAdd" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#18bcf2" d="M0 10 10 0l10 10v9H0Z"/><path d="M10 19V7m-4 4 4 4 4-4" fill="none" stroke="white" stroke-width="1.5"/><g fill="white"><circle cx="6" cy="11" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14" cy="11" r="1.6"/></g></svg>Add to Home Assistant</a></div>
-<ul class="chips"><li>No PSN login</li><li>No Remote Play</li><li>No cables to the PS5</li></ul>
+<p>A Raspberry Pi near your PS5 can turn it on, select your user and open an app. Away from home? Use Home Assistant remote access or your home VPN.</p>
+<div class="links"><a class="btn primary" href="#setup">Get started <b>↓</b></a><a class="btn" href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FInterestingMods%2Fps5-booter"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#18ace0" d="M0 10 10 0l10 10v9H0Z"/><path d="M10 19V7m-4 4 4 4 4-4" fill="none" stroke="white" stroke-width="1.5"/><g fill="white"><circle cx="6" cy="11" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14" cy="11" r="1.6"/></g></svg>Add to Home Assistant</a></div>
+<small>Free to self-host. No PSN login or Remote Play required.</small>
 </div>
 <div class="visual">
-<div class="orbit" aria-hidden="true"><div></div></div>
+<div class="orbit"><div></div></div>
 <img class="console" src="console.svg" alt="Illustration of a white game console with blue lights">
-<button class="demo" id="demo" type="button"><span class="power" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span><span><small>Interactive demo · tap me</small><strong aria-live="polite" id="demoText">Turn on PS5</strong></span></button>
+<button class="demo" id="demo"><span class="power"><img src="mark.svg" alt=""></span><span><small>Interactive demo</small><strong aria-live="polite" id="demoText">Turn on PS5</strong></span><span class="chev">›</span></button>
 </div>
 </div>
 </section>
-
-<section id="how" class="wrap block">
-<span class="tag">How it works</span>
-<h2>Three things happen when you tap <em>Turn on</em>.</h2>
-<ol class="how">
-<li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h2m-1-1v2M15 10h.01M17 12h.01"/></svg></span>
-<h3>Wakes like your controller</h3><p>The Pi briefly borrows your DualSense’s Bluetooth address and sends the same wake signal. The PS5 powers on from fully off.</p></li>
-<li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-<h3>Waits for Welcome</h3><p>A boot timer (20 seconds by default) gives the console time to reach the Welcome screen.</p></li>
-<li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M8 14h8"/></svg></span>
-<h3>Types the route to your app</h3><p>Paired as a Bluetooth keyboard, the Pi presses a saved sequence: sign in, open Media, move to your app, launch.</p></li>
-</ol>
-<div class="need">
-<h3>What you need</h3>
-<ul>
-<li><b>A PS5 and a DualSense</b> that already turns it on.</li>
-<li><b>A Raspberry Pi or Linux machine</b> near the console with a compatible Broadcom or Cypress Bluetooth adapter.</li>
-<li><b>Optional:</b> a USB data cable for wired controller detection.</li>
-</ul>
-</div>
-</section>
-
-<section id="setup" class="band">
-<div class="wrap block">
-<span class="tag">Setup</span>
-<h2>Where will Booter run?</h2>
-<p class="sub">Pick the machine that sits within Bluetooth range of your PS5. Not sure? Start with a Raspberry Pi.</p>
+<section id="setup" class="wrap block">
+<span class="tag">01 / Setup</span>
+<h2>Where’s your Bluetooth?</h2>
+<p>Pick the machine that will sit within range of your PS5.</p>
 <div class="choices" role="group" aria-label="Choose a setup">
-<button type="button" data-path="pi" aria-pressed="true"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1.5v2.5M15 1.5v2.5M9 20v2.5M15 20v2.5M1.5 9H4M1.5 15H4M20 9h2.5M20 15h2.5"/></svg></span><b>Raspberry Pi</b><span>Guided setup + macros · recommended</span></button>
-<button type="button" data-path="ha" aria-pressed="false"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M12 21v-9m-3.5 3.5L12 19l3.5-3.5"/></svg></span><b>Home Assistant</b><span>Connect a Pi or use Local</span></button>
-<button type="button" data-path="docker" aria-pressed="false"><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12h17c1 0 2-.5 2-2 0 0-1.5-.5-2.5.5-.5-2-2-2.5-2-2.5S16 10 16.5 12"/><path d="M2.5 12c0 5 3.5 8 9 8 4.5 0 7.5-2.5 8.5-8M5 9h3v3H5zM8 9h3v3H8zM11 9h3v3h-3zM8 6h3v3H8zM11 6h3v3h-3z"/></svg></span><b>Docker</b><span>Linux, macOS or Windows</span></button>
+<button data-path="pi" aria-pressed="true">Raspberry Pi<span>Guided setup + macros</span></button>
+<button data-path="ha" aria-pressed="false">Home Assistant<span>Connect a Pi or use Local</span></button>
+<button data-path="docker" aria-pressed="false">Docker<span>Linux, macOS or Windows</span></button>
 </div>
 <article id="guide" aria-live="polite"></article>
-<noscript><p><a href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md">Open the setup guide on GitHub</a></p></noscript>
-</div>
+<noscript><a href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md">Open the setup guide on GitHub</a></noscript>
 </section>
-
-<section id="panel" class="wrap block">
-<div class="split panelSplit">
-<div>
-<span class="tag">The panel</span>
-<h2>One big button. That’s it.</h2>
-<p class="sub">After setup, the web panel on your Pi is a single screen. It shows the console’s status and turns it on. It works on your phone, in light or dark mode, and inside Home Assistant.</p>
-<ul class="ticks">
-<li>Live status: on, rest mode or off</li>
-<li>Three-step wizard with Bluetooth controller scan</li>
-<li>Macro editor with presets and a key-by-key preview</li>
-<li>MQTT dashboard button for Home Assistant</li>
-</ul>
-</div>
-<div class="phones" aria-label="Screenshots of the PS5 Booter web panel">
-<figure class="phone back"><img src="app-setup.png" alt="Setup wizard: step 2, scanning for a DualSense over Bluetooth" loading="lazy" width="390" height="844"></figure>
-<figure class="phone front"><img src="app-home.png" alt="Home screen with a large Turn on PS5 button and Rest mode status" loading="lazy" width="390" height="844"></figure>
-</div>
-</div>
-</section>
-
-<section id="macro" class="band">
-<div class="wrap split block">
-<div><span class="tag">Macros</span><h2>Skip the clicks.</h2>
-<p class="sub">After the console starts, a paired Linux server can press keys for you. Set the boot delay, then start with <b>Sign in</b> or edit the <b>Media · App Library</b> preset to match your layout.</p>
-<p class="sub">Try it: change the number of Right presses. This preview only changes the diagram.</p>
-<div class="callout"><b>Tip · keep your app in one spot.</b> On a compatible jailbroken PS5, <a href="https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders" target="_blank" rel="noopener noreferrer">PS5 Home Screen Manager</a> by lazyboy6791 can restore your tile order when it runs. Check the row after a cold boot before counting moves.</div>
+<section id="macro"><div class="wrap split block">
+<div><span class="tag">02 / Macros</span><h2>Skip the clicks.</h2>
+<p>Once the console starts, a paired Linux server can press keys for you. Set the boot delay, then start with sign-in or edit the Media preset to match your app layout.</p>
+<p>Try changing the number of Right presses here. This preview only changes the diagram.</p>
+<p>Want a consistent starting point? On a compatible jailbroken PS5, <a href="https://github.com/lazyboy6791/PS5HomeScreenManager#rearrange-tiles-and-folders" target="_blank" rel="noopener noreferrer">PS5 Home Screen Manager</a> by lazyboy6791 can restore your tile order when it runs. Check the row after a cold boot before counting moves.</p>
 <a class="textLink" href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#choose-a-macro">See the full sequence ↗</a></div>
 <div class="preview">
-<div class="pbar"><span class="ptitle">App Library</span><span class="plabel">Preview</span></div>
+<div class="bar">App Library <span>Preview</span></div>
 <div id="tiles"></div>
-<div class="pbar"><strong>Move right</strong><div class="counter"><button type="button" aria-label="Fewer presses" id="minus">−</button><output id="moves">5</output><button type="button" aria-label="More presses" id="plus">+</button></div></div>
+<div class="bar"><strong>Move right</strong><div class="counter"><button aria-label="Fewer presses" id="minus">−</button><output id="moves">5</output><button aria-label="More presses" id="plus">+</button></div></div>
 <div class="keys"><kbd>↓</kbd><kbd>→ × <span id="times">5</span></kbd><kbd>Enter</kbd><kbd>Enter</kbd></div>
 </div>
-</div>
-</section>
-
+</div></section>
 <section id="faq" class="wrap block">
-<span class="tag">Help</span><h2>Before you start</h2>
-<div class="faq">
+<span class="tag">03 / Help</span><h2>Before you start</h2>
 <details><summary>Does it work from fully off?</summary><p>Yes. I tested a cold boot on a Raspberry Pi. The PS5 needs to stay plugged into power, and the Pi needs to be running. Booter uses the Bluetooth address of a controller already paired to your PS5.</p></details>
 <details><summary>Can I use any Bluetooth adapter?</summary><p>The wake driver targets compatible Broadcom and Cypress Bluetooth Classic adapters on Linux’s first radio, hci0. Use a dedicated machine for keyboard pairing. The installer changes Bluetooth settings for the whole machine and may interrupt sensors, keyboards or locks.</p></details>
 <details><summary>What if I only have a Mac or Windows PC?</summary><p>You can run the desktop panel in Docker or just use a browser. You still need a Linux machine with compatible Bluetooth near the console.</p></details>
@@ -119,18 +66,10 @@
 <details><summary>Do I have to enter a pairing code?</summary><p>Only if a code appears on the TV during keyboard pairing. Enter it on your own server’s setup page. The Booter password is separate. Keep both private.</p></details>
 <details><summary>Will it find my app if the icons move?</summary><p>Booter sends a saved sequence of keys. It can’t see your screen. Try Options → Keep in Home where available, check the app’s position, then adjust your macro.</p></details>
 <details><summary>Can I use it away from home?</summary><p>Use an existing Home Assistant remote connection or a VPN to reach your home network. Its web panel uses HTTP. Don’t forward port 8765 to the internet. This website is a guide and demo. It never connects to your console.</p></details>
-<details><summary>Can it turn the PS5 off?</summary><p>No. Booter only turns the console on and, with a paired keyboard, presses keys after boot.</p></details>
-</div>
 <a class="textLink" href="https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting">Troubleshooting guide ↗</a>
 </section>
 </main>
-
-<footer><div class="wrap">
-<div class="cta">
-<div><h2>Stuck or got it working?</h2><p class="sub">Come say hi. Leave passwords, pairing codes and Bluetooth addresses out of screenshots.</p></div>
-<div class="links"><a class="btn primary" href="https://discord.gg/eFXghZD9J">Join BadFeelings on Discord ↗</a><a class="btn ghost" href="https://ko-fi.com/interestingsoup">♥ Support on Ko-fi</a></div>
-</div>
-<div class="fbar"><a href="#top" class="brand"><img src="mark.svg" alt="">PS5 Booter</a>
-<p>Built by <a href="https://github.com/InterestingMods">InterestingMods</a>. Inspired by <a href="https://github.com/cosmicflow2512/ps5-remote-esp32">PS5 Remote for ESP32 by cosmicflow2512</a>.<br>Independent project. No affiliation with Sony Interactive Entertainment.</p></div>
-</div></footer>
+<footer><div class="wrap"><div class="bar"><a href="#top" class="brand"><img src="mark.svg" alt="">PS5 Booter</a>
+<div class="links"><a class="btn discord" href="https://discord.gg/eFXghZD9J">Join BadFeelings ↗</a><a class="btn" href="https://ko-fi.com/interestingsoup">♥ Support on Ko-fi</a></div></div>
+<p>Built by <a href="https://github.com/InterestingMods">InterestingMods</a>. Inspired by <a href="https://github.com/cosmicflow2512/ps5-remote-esp32">PS5 Remote for ESP32 by cosmicflow2512</a>.<br>Independent project. No affiliation with Sony Interactive Entertainment.</p></div></footer>
 </body></html>
