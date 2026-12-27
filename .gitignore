@@ -30,3 +30,4 @@ __pycache__/
 !/ps5_booter_local/
 !/macros.py
 !/recover-keyboard
+!/controller_scan.py

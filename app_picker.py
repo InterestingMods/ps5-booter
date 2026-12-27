@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
 import macros
+import controller_scan
 import webbrowser
 import base64
 import hmac
@@ -71,7 +72,7 @@ class Picker(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if (self.path not in ('/macro','/setup','/check','/wake','/pair')
+        if (self.path not in ('/macro','/setup','/check','/wake','/pair','/controllers')
                 or self.headers.get('Origin','') not in ('http://'+self.headers.get('Host',''), 'https://'+self.headers.get('Host',''))
                 or self.headers.get('Content-Type') != 'application/json'):
             return self.send_error(403)
@@ -82,6 +83,12 @@ class Picker(BaseHTTPRequestHandler):
             if self.path == '/pair' and size > 512:
                 return self.send_error(413)
             data = json.loads(self.rfile.read(size))
+            if self.path == '/controllers':
+                if data['action'] == 'start' and (macros.active() or PAIR.active()):
+                    return self.send_error(409)
+                return self.reply(json.dumps(controller_scan.request(data['action'])).encode())
+            if controller_scan.active() and self.path in ('/wake','/pair'):
+                return self.send_error(409)
             if macros.active() and self.path in ('/macro','/setup','/pair'):
                 return self.send_error(409)
             if self.path == '/pair':

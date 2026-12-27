@@ -17,7 +17,7 @@ PORT = int(os.environ.get('BOOTER_PORT', '8770'))
 TUNNEL = os.environ.get('BOOTER_TUNNEL_PORT')
 NATIVE = os.environ.get('BOOTER_NATIVE') == '1'
 ROUTES = {'GET': {'/setup','/keyboard','/controllers','/macro','/power'},
-          'POST': {'/setup','/check','/pair','/wake','/macro'}}
+          'POST': {'/controllers','/setup','/check','/pair','/wake','/macro'}}
 sessions = {}
 mutation = threading.Lock()
 

@@ -110,7 +110,7 @@ class Ingress(BaseHTTPRequestHandler):
             data = response.read()
             if self.path == '/runtime' and response.status == 200:
                 data = json.dumps(dict(json.loads(data), homeAssistant=True, mqtt=device.status)).encode()
-            if self.path == '/controllers' and response.status == 200:
+            if self.command == 'GET' and self.path == '/controllers' and response.status == 200:
                 devices = json.loads(data)['devices']
                 seen = {d['address'] for d in devices}
                 devices.extend(d for d in controllers(source='Home Assistant') if d['address'] not in seen)

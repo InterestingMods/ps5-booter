@@ -12,7 +12,7 @@ async function api(path, body) {
   const response = await fetch(path, body === undefined ? {} : {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
   })
-  if (response.status === 409) throw Error('Finish pairing or wait for the running macro.')
+  if (response.status === 409) throw Error('Finish the Bluetooth scan, pairing or running macro first.')
   if (!response.ok) throw Error('Check your settings and the connection to the Bluetooth server.')
   return response.json()
 }
@@ -77,7 +77,9 @@ async function platform() {
     q('#runtimeAction').onclick=()=>platform().catch(err=>notice.textContent=err.message)
     q('#wake').disabled=!info.available
     q('#steps button:last-child').innerHTML='<b>3</b> Address'
-    q('#setupPanel details').hidden=true
+    q('#haInstall').hidden=true
+    q('#btGuide').hidden=true
+    q('#usbGuide').open=true
   } else if (!info.tunnel) {
     q('#radioInfo').textContent='Connected to your Bluetooth server'
     q('#runtimeAction').textContent='Disconnect'
@@ -160,6 +162,61 @@ function choice(parent,label,action) {
   button.textContent=label
   button.onclick=action
   parent.append(button)
+}
+let btTimer, btSession=0
+const btResults=q('#btResults')
+function scanning(on) {
+  for (const el of [...tabs,q('#macroTab'),q('#back'),q('#next'),q('#scan'),q('#padMac')]) el.disabled=on
+  q('#scanBt').hidden=on
+  q('#stopBt').hidden=!on
+}
+async function stopScan(message) {
+  btSession++
+  clearTimeout(btTimer)
+  try { await api('controllers',{action:'stop'}) }
+  catch { message+=' The scan will close automatically.' }
+  scanning(false)
+  btResults.textContent=message
+}
+q('#stopBt').onclick=()=>stopScan('Scan stopped.')
+q('#scanBt').onclick=async()=>{
+  const id=++btSession
+  const start=Date.now()
+  let seen=''
+  scanning(true)
+  notice.textContent=''
+  btResults.textContent='Searching for nearby controllers…'
+  try {
+    async function poll(action) {
+      const data=await api('controllers',{action})
+      if (id!==btSession) return
+      const devices=data.devices.filter(d=>d.source==='Bluetooth')
+      const signature=JSON.stringify(devices)
+      if (signature!==seen || !data.active) {
+        seen=signature
+        btResults.replaceChildren()
+        if (devices.length) {
+          btResults.textContent='Choose the controller you put in pairing mode.'
+          for (const d of devices) choice(btResults,d.model+' · '+d.address,()=>{
+            q('#padMac').value=d.address
+            notice.textContent=''
+            stopScan('Address added. Hold PS until the lights go out, then press PS to reconnect to the console. Select Continue.')
+          })
+        } else {
+          btResults.textContent=data.error || (data.active?'Scanning for up to 18 seconds… Keep the light bar flashing.':'No controller found. Move closer to the Pi and try Create + PS again, or use a USB data cable.')
+        }
+      }
+      if (!data.active) return scanning(false)
+      if (Date.now()-start>26000) return stopScan('Scan timed out. Try again or use USB.')
+      btTimer=setTimeout(()=>poll('status').catch(failed),850)
+    }
+    function failed(err) {
+      if (id===btSession) { scanning(false); btResults.textContent=err.message }
+    }
+    await poll('start')
+  } catch(err) {
+    if (id===btSession) { scanning(false);btResults.textContent=err.message }
+  }
 }
 q('#scan').onclick=async()=>{
   const list=q('#devices')

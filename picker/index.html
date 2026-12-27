@@ -21,8 +21,8 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 #configuration h2{font-size:24px;letter-spacing:-.65px}#configuration ol{padding-left:22px;line-height:1.5}#configuration li{margin:10px 0}
 #configuration input{margin-bottom:10px}#challenge{padding:20px;margin:18px 0;border-radius:12px;background:#f0f4ff}
 #pin{font-size:24px;letter-spacing:.35em;font-variant-numeric:tabular-nums}#challenge button{margin-top:5px}
-#devices,#pairStatus,#known,#details{color:#345092;overflow-wrap:anywhere;margin:14px 0;line-height:1.55;font-size:15px}
-#known button,#devices button{margin:5px 5px 5px 0;font-size:14px}
+#btResults,#devices,#pairStatus,#known,#details{color:#345092;overflow-wrap:anywhere;margin:14px 0;line-height:1.55;font-size:15px}
+#btResults button,#known button,#devices button{margin:5px 5px 5px 0;font-size:14px}
 #ready{border:1px solid #dde4f1;border-radius:22px;padding:44px 34px;background:white}
 .eyebrow{font-size:12px;color:#3455ee;letter-spacing:.11em;font-weight:700}#ready h1{margin-top:15px}
 #powerResult{margin:18px 0 0}#setupPanel details p{margin:16px 0}#setupPanel summary{font-size:15px}
@@ -74,13 +74,25 @@ input{width:100%;margin:9px 0 22px;padding:12px;border:1px solid #c8d0df;border-
 <div id="details" aria-live="polite"></div>
 </section>
 <section class="step" hidden>
-<h2>Connect a DualSense</h2>
-<p>Use a controller already paired with your PS5. Plug it into your Bluetooth server with a USB data cable. If you opened this page in Home Assistant, you can also try its USB port.</p>
+<h2>Find your DualSense</h2>
+<p>Use a controller that already turns on this PS5.</p>
+<div id="btGuide">
+<ol>
+<li>Unplug the USB cable. Hold <strong>PS</strong> until the controller lights go out.</li>
+<li>Hold <strong>Create</strong> (the small button left of the touchpad) and <strong>PS</strong> together until the light bar flashes.</li>
+<li>Tap <strong>Scan via Bluetooth</strong> and choose your controller below.</li>
+</ol>
+<p>Booter only reads the address. It won’t pair your controller with the Pi. The controller is temporarily disconnected from your PS5 while it flashes.</p>
+<button type="button" class="primary" id="scanBt">Scan via Bluetooth</button>
+<button type="button" hidden id="stopBt">Stop scan</button>
+<div id="btResults" role="status"></div>
+</div>
+<details id="usbGuide"><summary>Use a USB cable instead</summary>
+<p>Plug the controller into your Bluetooth server with a USB data cable. In Home Assistant, you can also try the Home Assistant host’s USB port.</p>
 <button id="scan" type="button">Find USB controller</button>
-<div id="devices" role="status"></div>
-<p>Once its address appears, unplug the controller. Its PS5 pairing stays intact.</p>
+<div id="devices" role="status"></div></details>
 <label>DualSense Bluetooth address<input id="padMac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-<small>You can also enter the address manually.</small>
+<small>Already know the address? Enter it here and press Continue.</small>
 </section>
 <section class="step" hidden>
 <h2>Pair the server as a keyboard</h2>
