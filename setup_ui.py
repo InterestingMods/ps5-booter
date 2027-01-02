@@ -115,17 +115,48 @@ def wake(data):
             return json.loads(stream.readline(1024))
 
 
+def _bluez_objects():
+    # Only the dedicated Linux installer requires python3-dbus.
+    try:
+        import dbus
+    except ImportError:
+        return {}
+    try:
+        bus = dbus.SystemBus(private=True)
+        try:
+            root = bus.get_object('org.bluez', '/', introspect=False)
+            return root.GetManagedObjects(dbus_interface='org.freedesktop.DBus.ObjectManager', timeout=4)
+        finally:
+            bus.close()
+    except dbus.DBusException:
+        return {}
+
+
 def keyboard_status(available):
-    config = read()
-    address = config.get('console')
-    adapter = output('bluetoothctl','show')
-    name = next((line.split('Alias:',1)[1].strip() for line in adapter.splitlines()
-                 if line.strip().startswith('Alias:')), '')
-    devices = output('bluetoothctl','devices','Paired')
-    consoles = []
-    for line in devices.splitlines():
-        fields = line.split(' ',2)
-        if len(fields) == 3 and fields[0]=='Device' and fields[2].lower().startswith(('playstation 5','ps5')):
-            consoles.append(fields[1])
-    return dict(available=available, name=name, powered='Powered: yes' in adapter,
-                paired=bool(address and f'Device {address} ' in devices), consoles=consoles)
+    # Match the pairing agent even if bluetoothctl defaults to a different radio.
+    path = '/org/bluez/hci0'
+    objects = _bluez_objects() if available else {}
+    adapter = objects.get(path, {}).get('org.bluez.Adapter1', {})
+    name = str(adapter.get('Alias', ''))
+    powered = bool(adapter.get('Powered'))
+    paired = {}
+    for key, interfaces in objects.items():
+        device = interfaces.get('org.bluez.Device1', {})
+        if key.startswith(path+'/dev_') and device.get('Paired') and device.get('Address'):
+            paired[str(device['Address'])] = str(device.get('Alias', ''))
+    problem = warning = ''
+    if not available:
+        problem = 'Keyboard setup is off. Use the dedicated Linux installer with --keyboard.'
+    elif not adapter:
+        problem = 'Cannot read hci0. Check the Bluetooth adapter and Bluetooth service on the server.'
+    elif not powered:
+        problem = 'Turn on Bluetooth on the server.'
+    elif name not in ('Pi Navigation Keys', 'PS5 Booter Keyboard'):
+        problem = 'The keyboard profile is missing on hci0. Check the server installation with --keyboard.'
+    elif adapter.get('Discoverable') or adapter.get('Pairable'):
+        problem = 'Close other Bluetooth pairing windows on the server.'
+    elif (int(adapter.get('Class', 0)) & 0x1f40) != 0x0540:
+        warning = 'BlueZ has not reported a keyboard class on hci0. The PS5 might skip it during discovery.'
+    consoles = [mac for mac, alias in paired.items() if alias.lower().startswith(('playstation 5', 'ps5'))]
+    return dict(available=available, name=name, powered=powered, problem=problem, warning=warning,
+                paired=read().get('console') in paired, consoles=consoles)

@@ -71,7 +71,10 @@ class Session(unittest.TestCase):
         data = dict(action='code', token=self.token, code='012345')
         with self.assertRaises(ValueError):
             self.agent.request(data)
-        self.event('code')
+        with patch('pairing.time.monotonic',return_value=100):
+            self.assertEqual(self.event('code')['seconds'],25)
+        with patch('pairing.time.monotonic',return_value=108):
+            self.assertEqual(self.agent.request(dict(action='status',token=self.token))['seconds'],17)
         for bad in (dict(code='12345'),dict(code='1234567'),dict(token='other')):
             with self.assertRaises(ValueError):
                 self.agent.request({**data, **bad})

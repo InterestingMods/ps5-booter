@@ -37,7 +37,7 @@ Open the address printed in the terminal. Sign in as **booter** using just the t
 
 1. **Console** — Enter your PS5’s local IP. Leave the timer at 20 seconds.
 2. **Controller** — Unplug your DualSense and hold PS until its lights go out. Hold Create + PS until the light bar flashes. Choose **Scan via Bluetooth** and select the controller. USB and manual entry also work.
-3. **Keyboard** — Open Bluetooth Accessories on the PS5. Start pairing in Booter and select the keyboard on the TV. If a code appears, type it into Booter. Save.
+3. **Keyboard** — Check the Bluetooth result in Step 3. Open Bluetooth Accessories on the PS5, start pairing in Booter and select the keyboard on the TV. If a code appears, enter it in Booter within 25 seconds. Save. [Missing keyboard or code?](SETUP.md#troubleshooting)
 
 Shut down your PS5. Once the light goes dark, leave the controller off and tap **Turn on PS5**.
 

@@ -72,8 +72,10 @@ If you type the address yourself, use six pairs of hexadecimal digits separated 
 
 The server can identify the console when the PS5 pairs with it as a Bluetooth keyboard. Leave the PS5 Bluetooth address empty to learn it. If you have a saved pairing, choose it and skip the code.
 
+Step 3 checks the first Bluetooth adapter (`hci0`), its power, keyboard name, device class and any open pairing window. Fix any blocking message and choose **Check again**. A device class warning still lets you try pairing. Only the PS5 can confirm it sees the keyboard.
+
 1. Open **Settings → Accessories → General → Bluetooth Accessories** on the PS5.
-2. Select **Start pairing** in the web UI. The window lasts about 110 seconds.
+2. Select **Start pairing** in the web UI. Booter checks for an LE-only radio when the Bluetooth tools report its mode. The pairing window lasts about 110 seconds.
 3. Select the keyboard name shown in the web UI under **Accessories Found** on the TV. On a new install it’s **PS5 Booter Keyboard**.
 4. If prompted, type the six digits from the TV into the web page within 25 seconds. Keep leading zeros. Select **Confirm code**. Don’t send the code to anyone.
 5. Check that the PS5 Bluetooth address filled in. Choose **Save settings**.
@@ -112,11 +114,16 @@ On a supported Pi with the built-in UART adapter, Booter restores Bluetooth afte
 | --- | --- |
 | No USB controller | Use a data cable, plug directly into the Bluetooth server and scan again. Linux needs the PlayStation HID driver. A container or VM may hide input devices. Manual entry also works. |
 | Keyboard setup is off | Use the keyboard installer only on a dedicated host, or provide the console Bluetooth address manually. |
-| No keyboard on the TV | Check that Bluetooth is on and no other pairing window is open. Reopen Bluetooth Accessories and start pairing again. |
+| My phone sees the keyboard but the TV doesn’t | Leave it unpaired on the phone. Check **Registered Accessories** on the PS5. If it isn’t there, open **Bluetooth Accessories**, start pairing in Step 3 and look under **Accessories Found**. |
+| Keyboard appears but there’s no code | Select it on the TV. A saved pairing can skip the code. For a new pairing, check the PS5 Bluetooth address or leave it blank to learn it. If Booter reports a request without a code, only retry with a verified console Bluetooth address. |
+| CE-109256-3 or confirmation timed out | If you reinstalled Booter, remove only its old keyboard entry from the PS5. Choose **Try pairing again** and enter the new code, including any leading zeros. |
+| Bluetooth Low Energy only | Pairing needs Bluetooth Classic on hci0. Check that your adapter supports Classic and that you ran the dedicated installer with `--keyboard`. |
 | Code expired | Cancel and restart pairing. Use the new code from the TV. Don’t remove the DualSense pairing. |
 | Already paired with another console | Choose **Edit setup**, clear the PS5 Bluetooth address and use **Show pairing steps** for the new console. |
 | Wake failed | Check the controller is off, the adapter is free and both addresses are Bluetooth addresses. Check `journalctl -u ps5-booter-web` on the server. |
 | Home Assistant can’t connect | Check the server runs with `--lan`, the two hosts can reach each other on port 8765 and the password matches. |
+
+Still stuck? [Report the issue](https://github.com/InterestingMods/ps5-booter/issues) with your Pi model, OS, Bluetooth adapter, the Step 3 message and whether the keyboard and code appeared on the TV. Leave out passwords, codes and addresses.
 
 ## Updates
 

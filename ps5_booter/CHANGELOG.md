@@ -1,3 +1,7 @@
+## 0.4.2
+
+- Added pairing help to the Bridge guide. Update the dedicated Linux server with the same installer options to see the Bluetooth check, code countdown and retry button in Step 3.
+
 ## 0.4.1
 
 - Refresh console status every 15 seconds and more frequently after an MQTT wake.

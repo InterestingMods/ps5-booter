@@ -52,7 +52,7 @@ function showStep(index) {
   })
   q('#back').hidden=step===0
   q('#next').textContent=step===2?'Save settings':'Continue'
-  if (step===2) refreshKeyboard().catch(err=>q('#bond').textContent=err.message)
+  if (step===2) checkKeyboard()
 }
 
 let powerPoll, powerVersion=0, radioReady=true, waking=false, powerState=''
@@ -288,6 +288,19 @@ q('#scan').onclick=async()=>{
   finally { q('#scan').disabled=false }
 }
 
+async function checkKeyboard() {
+  q('#recheck').disabled=true
+  q('#pairStatus').textContent=''
+  q('#checkResult').textContent='Checking Bluetooth…'
+  try { await refreshKeyboard() }
+  catch(err) {
+    q('#bond').textContent=err.message
+    q('#keyboardCheck').hidden=nativeRadio
+    q('#checkResult').textContent='Could not check the Bluetooth server.'
+  } finally { q('#recheck').disabled=false }
+}
+q('#recheck').onclick=checkKeyboard
+
 async function refreshKeyboard() {
   q('#startPair').disabled=true
   q('#bond').textContent='Checking saved pairings…'
@@ -305,10 +318,15 @@ async function refreshKeyboard() {
   const paired=keyboard.paired && saved.console===fields().console
   q('#pairGuide').hidden=paired || !keyboard.available
   q('#startPair').hidden=!keyboard.available || paired
-  q('#startPair').disabled=!keyboard.powered
+  q('#keyboardCheck').hidden=false
+  q('#pairHelp').hidden=!keyboard.available
+  q('#keyboardCheck').dataset.ready=String(!keyboard.problem && !keyboard.warning)
+  q('#checkResult').textContent=keyboard.problem || keyboard.warning ||
+    'hci0 is on and the keyboard profile is ready. Select the keyboard on the TV to test pairing.'
+  q('#startPair').disabled=!!keyboard.problem || !keyboard.powered
+  q('#startPair').textContent='Start pairing'
   q('#bond').textContent=paired?'Already paired. You can save without another code.':
-    !keyboard.available?'Optional keyboard setup is off. On a dedicated Linux Bluetooth server, install with --keyboard, or enter the PS5 address below.':
-    !keyboard.powered?'Turn on Bluetooth on your server and refresh this page.':'This step can fill in your console’s Bluetooth address.'
+    !keyboard.available?'Enter the console’s Bluetooth address below for power only.':'Leave the PS5 address blank to learn it during first pairing.'
   if (paired) choice(q('#known'),'Show pairing steps',()=>{
     q('#pairGuide').hidden=q('#startPair').hidden=false
     q('#known').replaceChildren()
@@ -323,9 +341,10 @@ async function refreshKeyboard() {
 }
 
 function pairingMode(active) {
-  for (const el of [...tabs,q('#macroTab'),q('#next'),q('#back'),q('#startPair'),q('#consoleMac')])
+  for (const el of [...tabs,q('#macroTab'),q('#next'),q('#back'),q('#startPair'),q('#recheck'),q('#consoleMac')])
     el.disabled=active
   q('#stopPair').hidden=!active
+  q('#keyboardCheck').hidden=active
   q('#known').hidden=active
   if (!active) {
     session=''
@@ -350,7 +369,7 @@ async function pair(action,extra={}) {
     const messages={
       starting:'Preparing Bluetooth…',
       waiting:'Pairing is open for up to 110 seconds. Select the keyboard on the PS5.',
-      code:'Enter the code shown on your TV within 25 seconds.',
+      code:'Enter the code from your TV. '+(event.seconds ?? 25)+' seconds left.',
       verifying:'Waiting for the PS5 to confirm…',
       closing:'Closing pairing…',
       cancelled:'Pairing cancelled. You can start again.',
@@ -358,6 +377,7 @@ async function pair(action,extra={}) {
       paired:'Keyboard paired. Save your settings below.'
     }
     status.textContent=event.message||messages[event.phase]||'Pairing ended.'
+    if (['timeout','error','cancelled'].includes(event.phase)) q('#startPair').textContent='Try pairing again'
     if (event.phase==='paired') {
       q('#consoleMac').value=event.address
       q('#startPair').hidden=true
@@ -371,7 +391,10 @@ async function pair(action,extra={}) {
     } else if (event.phase!=='code') q('#challenge').hidden=true
     if (['starting','waiting','code','verifying','closing'].includes(event.phase))
       timer=setTimeout(()=>pair('status'),700)
-    else pairingMode(false)
+    else {
+      pairingMode(false)
+      if (event.phase==='paired') q('#keyboardCheck').hidden=q('#pairHelp').hidden=true
+    }
   } catch(err) {
     status.textContent=err.message+' Pairing closes automatically.'
     pairingMode(false)

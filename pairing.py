@@ -4,6 +4,8 @@ import re
 import secrets
 import socket
 import threading
+import time
+import math
 from pathlib import Path
 
 from server_wake import validate_address
@@ -56,6 +58,8 @@ class Pairing:
                         break
                     with self.lock:
                         if self.state['phase'] != 'closing' and phase in ('waiting','code','verifying'):
+                            if phase == 'code':
+                                self.deadline = time.monotonic() + 25
                             self.state = event
         except (OSError, KeyError, ValueError):
             pass
@@ -82,6 +86,8 @@ class Pairing:
                 self.channel.shutdown(socket.SHUT_WR)
             elif action not in ('status','cancel'):
                 raise ValueError('Invalid pairing action.')
+            if self.state['phase'] == 'code':
+                return dict(self.state, seconds=max(0, math.ceil(self.deadline - time.monotonic())))
             return dict(self.state)
 
 

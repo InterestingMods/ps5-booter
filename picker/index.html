@@ -147,6 +147,9 @@ details p{font-size:14.5px}
 #steps [aria-current=step] b{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--accent-soft)}
 #configuration{padding:30px}
 #configuration h2{font-size:22px;margin-bottom:6px}
+#keyboardCheck,#pairHelp{padding:14px 16px;margin:14px 0;border:1px solid var(--line-strong);border-radius:14px}
+#keyboardCheck p,#pairHelp p{margin:6px 0 10px;font-size:15px}
+#keyboardCheck[data-ready="true"] strong{color:var(--accent-text)}
 #configuration .step>p{margin-bottom:22px;font-size:15.5px}
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
 ol.guide{list-style:none;counter-reset:g;padding:0;margin:0 0 18px;display:grid;gap:10px}
@@ -310,16 +313,27 @@ footer a:hover{color:var(--accent-text)}
 <h2>Pair the server as a keyboard</h2>
 <p id="pairIntro">Pairing also lets Booter press buttons for you after boot, like signing in or opening an app.</p>
 <p id="bond" role="status"></p>
+<div id="keyboardCheck" hidden>
+<strong>Bluetooth check</strong>
+<p id="checkResult" role="status"></p>
+<button id="recheck" class="ghost" type="button">Check again</button>
+</div>
 <div id="pairGuide">
 <ol class="guide">
 <li>On PS5, open <strong>Settings → Accessories → General → Bluetooth Accessories</strong>.</li>
 <li>Choose <strong>Start pairing</strong> here, then select <strong id="alias">PS5 Booter Keyboard</strong> on the TV.</li>
-<li>If the TV shows six digits, enter them here. The code is temporary. A saved pairing normally reconnects without it.</li>
+<li>If the TV shows six digits, enter them here within 25 seconds. Keep any leading zeros. The code is temporary. A saved pairing normally reconnects without it.</li>
 </ol>
 </div>
 <div class="btnRow"><button id="startPair" type="button" class="primary">Start pairing</button>
 <button id="stopPair" type="button" hidden>Cancel pairing</button></div>
 <div id="pairStatus" role="status"></div>
+<details id="pairHelp" hidden>
+<summary>Keyboard missing or no code?</summary>
+<p><strong>Missing on the TV?</strong> Check Registered Accessories as well as Accessories Found. Start pairing here, then select the keyboard on the PS5. Leave it unpaired on your phone.</p>
+<p><strong>No code?</strong> Check the PS5 Bluetooth address below. Leave it blank to learn it on first pairing. A saved keyboard may reconnect without a code.</p>
+<p><strong>Still getting CE-109256-3?</strong> If you reinstalled Booter, remove only the old Booter keyboard from the PS5, then pair again. Keep your DualSense paired.</p>
+</details>
 <div id="challenge" hidden>
 <label>Six-digit code on the TV<input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" pattern="[0-9]{6}" placeholder="000000" spellcheck="false"></label>
 <button id="sendPin" type="button" class="primary">Confirm code</button>

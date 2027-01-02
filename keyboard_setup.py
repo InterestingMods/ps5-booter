@@ -26,6 +26,20 @@ def emit(phase, **fields):
     print(json.dumps(dict(phase=phase, **fields)), flush=True)
 
 
+def check_classic():
+    # Management access belongs to the privileged helper. Never expose raw info.
+    try:
+        info = subprocess.run(['/usr/bin/btmgmt', '--index', '0', 'info'],
+                              input='\n', capture_output=True, text=True, timeout=4, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return  # Older tools may lack info. Let BlueZ attempt the profile.
+    for line in info.stdout.lower().splitlines():
+        key, _, value = line.strip().partition(':')
+        flags = value.split()
+        if key == 'current settings' and 'le' in flags and 'br/edr' not in flags and 'bredr' not in flags:
+            raise ValueError('hci0 is in Bluetooth Low Energy only mode. Use a Bluetooth Classic adapter with the dedicated keyboard installer.')
+
+
 def connectable(enabled):
     subprocess.run(['/usr/bin/btmgmt','--index','0','connectable','on' if enabled else 'off'],
                    input=b'', stdout=subprocess.DEVNULL, timeout=5, check=True)
@@ -74,6 +88,7 @@ class Agent(dbus.service.Object):
         self.peer = None
         self.submitted = False
         self.outcome = 'timeout'
+        self.message = ''
         self.listeners = []
         self.channels = []
 
@@ -82,11 +97,22 @@ class Agent(dbus.service.Object):
         self.loop.quit()
         return False
 
+    def discovery_timeout(self):
+        # A code requested near the end of discovery still needs confirmation.
+        if self.submitted:
+            GLib.timeout_add_seconds(6, self.finish, 'timeout')
+            return False
+        return self.finish('timeout')
+
     def check(self, peer):
         if not re.fullmatch(PATH + r'/dev_[0-9A-F]{2}(?:_[0-9A-F]{2}){5}', str(peer)):
             reject()
         address = str(peer).split('/dev_')[1].replace('_',':')
-        if (self.expected and address != self.expected) or (self.peer and peer != self.peer):
+        if self.peer and peer != self.peer:
+            reject()
+        if self.expected and address != self.expected:
+            self.message = 'A different device requested pairing. Check the PS5 Bluetooth address or clear it to learn it from the TV code.'
+            self.finish('error')
             reject()
         return address
 
@@ -98,6 +124,7 @@ class Agent(dbus.service.Object):
         self.peer = str(peer)
         emit('code', address=address)
         if not select.select([sys.stdin],[],[],25)[0]:
+            self.message = 'The 25-second code window closed. Start again for a fresh code.'
             self.finish('timeout')
             reject()
         value = sys.stdin.buffer.readline(8)
@@ -118,12 +145,16 @@ class Agent(dbus.service.Object):
         # Never silently accept a Just Works request from an unknown host.
         self.check(peer)
         if not self.expected:
+            self.message = 'A device requested pairing without a code. Only retry with a verified PS5 Bluetooth address.'
+            self.finish('error')
             reject()
         self.peer = str(peer)
         self.submitted = True
 
     @dbus.service.method(AGENT, in_signature='', out_signature='')
     def Cancel(self):
+        self.message = ('Bluetooth cancelled before the PS5 confirmed the code. Check for an old keyboard entry on the TV.'
+                        if self.submitted else 'Bluetooth cancelled the pairing request. Select the keyboard on the PS5 and try again.')
         self.finish('cancelled')
 
     @dbus.service.method(AGENT, in_signature='', out_signature='')
@@ -169,6 +200,7 @@ def main():
         raise ValueError('Power on Bluetooth and close any other pairing window first.')
     if info['Alias'] not in ('Pi Navigation Keys','PS5 Booter Keyboard'):
         raise ValueError('Enable the dedicated keyboard profile first.')
+    check_classic()
     loop = GLib.MainLoop()
     agent = Agent(bus,expected,loop)
     if not os.getenv('BOOTER_EXISTING_KEYBOARD'):
@@ -178,13 +210,16 @@ def main():
     manager.RequestDefaultAgent(AGENT_PATH)
     bus.add_signal_receiver(agent.changed, signal_name='PropertiesChanged',
                             dbus_interface=PROPS, path_keyword='path')
-    GLib.timeout_add_seconds(110,agent.finish,'timeout')
     GLib.io_add_watch(0, GLib.IO_IN | GLib.IO_HUP,lambda *_:agent.finish('cancelled'))
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT,signal.SIGTERM,agent.finish,'cancelled')
     try:
         connectable(True)
         for key in ('Pairable','Discoverable'):
             adapter.Set(ADAPTER,key,dbus.Boolean(True))
+        live = adapter.GetAll(ADAPTER)
+        if not live['Discoverable'] or not live['Pairable']:
+            raise ValueError('Bluetooth did not enter pairing mode. Check hci0 and try again.')
+        GLib.timeout_add_seconds(110, agent.discovery_timeout)
         emit('waiting',name=str(info['Alias']))
         loop.run()
     finally:
@@ -197,7 +232,10 @@ def main():
     if agent.outcome == 'paired':
         emit('paired',address=agent.check(agent.peer))
     else:
-        emit(agent.outcome)
+        if agent.outcome == 'timeout' and not agent.message:
+            agent.message = ('The PS5 did not confirm pairing. Check for an old keyboard entry on the TV.'
+                             if agent.submitted else 'No pairing request reached Booter. Check Accessories Found and Registered Accessories on the PS5.')
+        emit(agent.outcome, message=agent.message)
 
 
 if __name__ == '__main__':

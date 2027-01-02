@@ -34,7 +34,35 @@ def check(page):
     expect(page.locator('#macroDelay')).to_have_value('17')
 
 
+def pairing_check(browser, url):
+    page = browser.new_page(viewport={'width':390,'height':820})
+    keyboard = dict(available=True, powered=False, consoles=[], problem='Turn on Bluetooth.')
+    page.route('**/keyboard', lambda route: route.fulfill(json=keyboard))
+    events = iter([dict(phase='timeout', message='No pairing request reached Booter.'),
+                   dict(phase='code', seconds=21, token='test'),
+                   dict(phase='paired', address='02:00:00:00:00:01')])
+    page.route('**/pair', lambda route: route.fulfill(json=next(events)))
+    page.goto(url)
+    page.click('#editSetup')
+    page.click('#steps button:last-child')
+    expect(page.locator('#checkResult')).to_contain_text('Turn on Bluetooth')
+    expect(page.locator('#startPair')).to_be_disabled()
+    keyboard.update(powered=True, problem='')
+    page.click('#recheck')
+    expect(page.locator('#checkResult')).to_contain_text('hci0')
+    page.click('#startPair')
+    expect(page.locator('#startPair')).to_have_text('Try pairing again')
+    page.click('#startPair')
+    expect(page.locator('#pairStatus')).to_contain_text('21 seconds')
+    page.fill('#pin', '012345')
+    page.click('#sendPin')
+    expect(page.locator('#pairStatus')).to_contain_text('Keyboard paired')
+    expect(page.locator('#pin')).to_have_value('')
+    page.close()
+
+
 def run(browser, url):
+    pairing_check(browser, url)
     desktop = editor(browser, url, 1040)
     mobile = editor(browser, url, 390)
     desktop.click('#setupTab')

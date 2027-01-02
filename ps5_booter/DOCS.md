@@ -17,6 +17,10 @@ Your PlayStation password stays private. The six digits on the TV are only for p
 
 Enter both values in **Configuration**, save and start Bridge. Choose **Open web UI**. If you see **Turn on PS5**, you’re connected. Otherwise follow the three prompts to set up your console.
 
+For keyboard pairing, open **Edit setup → Keyboard** on a connected server or go to Step 3 during setup. Read the Bluetooth check, then start pairing and select the keyboard on your PS5. Enter any TV code here within 25 seconds. [Keyboard missing or no code?](https://github.com/InterestingMods/ps5-booter/blob/main/SETUP.md#troubleshooting)
+
+Bridge uses the Pi’s pairing service. Update the Pi with the same installer options to get the latest checks. Native Docker and Home Assistant Local support power only.
+
 For the first test, shut down the PS5. Wait for its light to go dark. Leave the controller off and tap **Turn on PS5** once.
 
 ## 3. Put it on your dashboard
