@@ -16,6 +16,10 @@ Local briefly changes the adapter’s address. Keep locks, sensors and other dev
 4. Enter the PS5’s Bluetooth address and save. The Wi-Fi and wired addresses are different. If you don’t know it, the [Pi installer](https://interestingmods.github.io/ps5-booter/#setup) can find it through keyboard pairing.
 5. Shut the console down and wait for the power light to go dark. Leave your DualSense off and tap **Turn on PS5** once.
 
+## Looking for the keyboard check?
+
+Local skips pairing. Step 3 asks for the PS5 Bluetooth address and you won’t see a code on the TV. To send keys after startup, use [Bridge with a dedicated Linux server](https://github.com/InterestingMods/ps5-booter/blob/main/ps5_booter/DOCS.md). The Bluetooth check runs on that server.
+
 ## What Local can do
 
 Local is experimental. It handles power only. The keyboard and MQTT dashboard device are available through a separate Linux server and Bridge. Hardware wake inside Home Assistant still needs live testing.

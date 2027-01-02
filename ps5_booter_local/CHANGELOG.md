@@ -1,3 +1,7 @@
+## 0.1.6
+
+- Updated the shared web panel and clarified why Local skips keyboard pairing. Local still supports power only.
+
 ## 0.1.5
 
 - New look for the web UI: a large power button with live status, a clearer setup wizard and a macro editor with a key preview. Follows your light or dark theme. Local still supports power only.
