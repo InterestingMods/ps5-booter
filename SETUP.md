@@ -106,7 +106,7 @@ On a compatible jailbroken PS5, [PS5 Home Screen Manager](https://github.com/laz
 
 For example, if the app is two places to the right of the highlighted Media tile, replace the App Library steps with **Right ×2 → Enter**. Try opening a different app, then shut down fully and test again. If the starting tile changes, adjust the route.
 
-On a supported Pi with the built-in UART adapter, Booter restores Bluetooth after wake and retries a busy radio before sending keys. If a connection drops during a sequence, Booter stops to avoid repeating presses. The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
+On a supported Pi with the built-in UART adapter, Booter waits for the radio to be free after wake. It retries failed recovery steps and checks the adapter address and power before sending keys. If a connection drops during a sequence, Booter stops to avoid repeating presses. The Linux keyboard runner is experimental. Native Docker and Home Assistant Local can wake the PS5 but don’t send keys. Bridge and the desktop panel use the capabilities of the server they connect to.
 
 ## Troubleshooting
 
@@ -120,14 +120,25 @@ On a supported Pi with the built-in UART adapter, Booter restores Bluetooth afte
 | Bluetooth Low Energy only | Pairing needs Bluetooth Classic on hci0. Check that your adapter supports Classic and that you ran the dedicated installer with `--keyboard`. |
 | Code expired | Cancel and restart pairing. Use the new code from the TV. Don’t remove the DualSense pairing. |
 | Already paired with another console | Choose **Edit setup**, clear the PS5 Bluetooth address and use **Show pairing steps** for the new console. |
+| PS5 turns on but Booter says Bluetooth did not recover | Keep the keyboard paired. Check the [recovery log](#pi-recovery-log) before rebooting the Pi. |
 | Wake failed | Check the controller is off, the adapter is free and both addresses are Bluetooth addresses. Check `journalctl -u ps5-booter-web` on the server. |
 | Home Assistant can’t connect | Check the server runs with `--lan`, the two hosts can reach each other on port 8765 and the password matches. |
 
 Still stuck? [Report the issue](https://github.com/InterestingMods/ps5-booter/issues) with your Pi model, OS, Bluetooth adapter, the Step 3 message and whether the keyboard and code appeared on the TV. Leave out passwords, codes and addresses.
 
+### Pi recovery log
+
+On a Pi with the dedicated keyboard installer, run this after a failed wake or macro.
+
+```bash
+sudo journalctl -b -t recover-keyboard -n 40 --no-pager
+```
+
+Include the time of the attempt and the failed step when reporting an issue. If recovery completed, tell us what appeared on the TV. Older installs may have fewer log entries.
+
 ## Updates
 
-To update, run `git pull --ff-only` from the project directory and rerun the installer with the same options. Saved settings live in `icons/`. Keep that directory private.
+To update, run `git pull --ff-only` from the project directory and rerun the installer with the same options. For keyboard mode, rerun `./install-web --lan --keyboard` (omit `--lan` for localhost). This restarts Bluetooth and installs the new recovery helper. Saved settings live in `icons/`. Keep that directory private.
 
 To undo the dedicated keyboard configuration installed by this project, close any open pairing window and run the following. Restarting Bluetooth interrupts connected devices. This leaves your Linux pairing records in place.
 

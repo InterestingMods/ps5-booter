@@ -94,6 +94,7 @@ EOF
 Description=Restore the dedicated Pi Bluetooth keyboard after a wake
 [Service]
 ExecStart=/usr/local/lib/ps5-booter/recover-keyboard
+SyslogIdentifier=recover-keyboard
 StandardInput=socket
 StandardOutput=socket
 StandardError=journal

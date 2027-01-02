@@ -1,47 +1,130 @@
-#!/bin/bash
-# One fixed operation on the dedicated Pi UART. Accept no paths or commands from the panel.
-set -euo pipefail
-driver=/sys/bus/serial/drivers/hci_uart_bcm
-port=serial0-0
-[[ -f /etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf ]] || exit 1
-[[ -L "$driver/$port" && /sys/class/bluetooth/hci0/device -ef "$driver/$port" ]] || exit 1
-read -rt 4 action
-[[ $action == recover ]] || exit 1
-exec 3>&1
-exec 1>&2
-bt() { printf '\n' | timeout 5 "$@"; }
-original=$(bt btmgmt --index 0 info | awk '/addr / {print $2;exit}')
-[[ $original =~ ^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$ ]] || exit 1
+#!/usr/bin/python3 -I
+"""Restore only the dedicated Pi Bluetooth UART, before any keyboard input."""
+from pathlib import Path
+import re
+import select
+import subprocess
+import sys
+import time
 
-restore() {
-    if [[ ! -L "$driver/$port" ]]; then echo "$port" > "$driver/bind"; fi
-    systemctl start bluetooth
-}
-trap restore EXIT
-for attempt in 1 2; do
-    if links=$(bt btmgmt --index 0 con) && [[ -z $links ]]; then
-        systemctl stop bluetooth
-        echo "$port" > "$driver/unbind"
-        sleep 1
-        echo "$port" > "$driver/bind"
-        for i in {1..12}; do
-            sleep 1
-            if bt btmgmt --index 0 info | grep -Fq "addr $original "; then break; fi
-        done
-        systemctl start bluetooth
-        for i in {1..10}; do
-            sleep 1
-            if bt bluetoothctl show "$original" | grep -q 'Powered: yes'; then
-                bt btmgmt --index 0 connectable off
-                trap - EXIT
-                echo ready >&3
-                exit 0
-            fi
-        done
-    fi
-    if [[ $attempt == 1 ]]; then
-        echo 'Bluetooth busy or unavailable. Retrying before any input.'
-        sleep 3
-    fi
-done
-exit 1
+DRIVER = Path('/sys/bus/serial/drivers/hci_uart_bcm')
+PORT = 'serial0-0'
+DEVICE = Path('/sys/class/bluetooth/hci0/device')
+PROFILE = Path('/etc/systemd/system/bluetooth.service.d/90-ps5-booter.conf')
+
+
+def log(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def command(*args):
+    # Never attach a Bluetooth tool to the systemd request socket.
+    return subprocess.run(args, input='\n', text=True, capture_output=True,
+                          check=True, timeout=5).stdout
+
+
+def management(operation, *args):
+    return command('/usr/bin/btmgmt', '--index', '0', operation, *args)
+
+
+def check_uart():
+    if not (DRIVER / PORT).is_symlink() or not DEVICE.samefile(DRIVER / PORT):
+        raise RuntimeError('hci0 does not match the dedicated Pi UART')
+
+
+def address():
+    check_uart()
+    match = re.search(r'\baddr\s+((?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2})\b', management('info'))
+    if not match or match[1].upper() in ('00:00:00:00:00:00', 'FF:FF:FF:FF:FF:FF'):
+        raise RuntimeError('adapter address unavailable')
+    return match[1].upper()
+
+
+def idle(original):
+    if address() != original:
+        raise RuntimeError('adapter address changed')
+    if management('con').strip():
+        raise RuntimeError('Bluetooth still busy')
+
+
+def bind():
+    if not (DRIVER / PORT).is_symlink():
+        (DRIVER / 'bind').write_text(PORT + '\n')
+
+
+def unbind():
+    check_uart()
+    (DRIVER / 'unbind').write_text(PORT + '\n')
+
+
+def verify_identity(original):
+    if address() != original:
+        raise RuntimeError('waiting for original adapter address')
+
+
+def powered(original):
+    verify_identity(original)
+    if 'Powered: yes' not in command('/usr/bin/bluetoothctl', 'show', original):
+        raise RuntimeError('adapter not powered')
+
+
+def retry(stage, operation, attempts, deadline):
+    for attempt in range(1, attempts + 1):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'{stage} exceeded recovery time limit')
+        try:
+            return operation()
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            # Command arguments and output can contain private Bluetooth addresses.
+            if isinstance(error, subprocess.CalledProcessError):
+                reason = f'{Path(error.cmd[0]).name} exit {error.returncode}'
+            elif isinstance(error, subprocess.TimeoutExpired):
+                reason = f'{Path(error.cmd[0]).name} timed out'
+            elif isinstance(error, OSError):
+                reason = f'OS error {error.errno}'
+            else:
+                reason = str(error)
+            log(f'{stage} attempt {attempt}/{attempts} failed ({reason})')
+            if attempt == attempts:
+                raise RuntimeError(f'{stage} failed') from None
+            time.sleep(min(attempt, 2))
+
+
+def recover():
+    if not PROFILE.is_file():
+        raise RuntimeError('dedicated Bluetooth profile missing')
+    # Reserve time for cleanup before systemd's 90-second limit.
+    deadline = time.monotonic() + 60
+    original = retry('read hci0', address, 3, deadline)
+    retry('wait for idle adapter', lambda: idle(original), 7, deadline)
+    try:
+        retry('stop bluetooth', lambda: command('/usr/bin/systemctl', 'stop', 'bluetooth'), 3, deadline)
+        retry('unbind UART', unbind, 3, deadline)
+        time.sleep(1)
+        retry('bind UART', bind, 3, deadline)
+        retry('verify address after bind', lambda: verify_identity(original), 12, deadline)
+        retry('start bluetooth', lambda: command('/usr/bin/systemctl', 'start', 'bluetooth'), 3, deadline)
+        retry('verify address and power', lambda: powered(original), 12, deadline)
+        retry('disable incoming connections', lambda: management('connectable', 'off'), 3, deadline)
+        retry('final adapter check', lambda: powered(original), 3, deadline)
+    except Exception:
+        # Restore the driver and daemon independently, even if one cannot start.
+        for stage, operation in [('restore UART', bind),
+                                 ('restore bluetooth', lambda: command('/usr/bin/systemctl', 'start', 'bluetooth'))]:
+            try:
+                retry(stage, operation, 2, time.monotonic() + 12)
+            except RuntimeError:
+                log(f'{stage} cleanup failed')
+        raise
+
+
+if __name__ == '__main__':
+    if not select.select([sys.stdin], [], [], 4)[0] or sys.stdin.buffer.readline(9) != b'recover\n':
+        sys.exit(1)
+    try:
+        recover()
+    except RuntimeError as error:
+        log(f'Recovery stopped before input ({error})')
+        sys.exit(1)
+    log('Recovery complete. Original address and power verified.')
+    print('ready', flush=True)
